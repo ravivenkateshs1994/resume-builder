@@ -59,6 +59,18 @@ async function resolveManagedExecutablePath(
   return null;
 }
 
+async function launchBundledChromium(extraArgs: string[]) {
+  const { default: chromium } = await import("@sparticuz/chromium");
+  const { default: puppeteerCore } = await import("puppeteer-core");
+  const executablePath = await chromium.executablePath();
+
+  return puppeteerCore.launch({
+    executablePath,
+    headless: true,
+    args: [...new Set([...chromium.args, ...extraArgs])],
+  });
+}
+
 export async function launchPdfBrowser() {
   ensurePuppeteerCacheDir();
   const { default: puppeteer } = await import("puppeteer");
@@ -88,6 +100,12 @@ export async function launchPdfBrowser() {
         return launchWithPath(candidate);
       }
     }
+  }
+
+  // Linux hosts without a system Chrome (e.g. Render): use the Chromium bundled in @sparticuz/chromium.
+  // It needs no apt packages and no Puppeteer download, so it works on a plain Node build.
+  if (process.platform === "linux") {
+    return launchBundledChromium(launchArgs);
   }
 
   const managedExecutablePath = await resolveManagedExecutablePath(() => puppeteer.executablePath());

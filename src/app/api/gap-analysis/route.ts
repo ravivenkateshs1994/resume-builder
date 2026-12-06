@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { ResumeData } from "@/types/resume";
 import { buildGapInsightsFromAnalysis, buildLegacyGapAnalysisResponse } from "@/lib/ats-engine";
 import { buildResumeIntelligenceReport } from "@/lib/resume-intelligence";
+import { strictAtsConfig } from "@/config/ats.config";
 
 export async function POST(req: Request) {
   try {
@@ -25,13 +26,14 @@ export async function POST(req: Request) {
       resumeText: body.resumeText,
       jobDescription: body.jobDescription,
       careerStage: body.careerStage,
+      strict: true,
     });
 
     return NextResponse.json({
       ...report,
       ...report.deterministicAnalysis,
-      ...buildLegacyGapAnalysisResponse(report.deterministicAnalysis),
-      gaps: buildGapInsightsFromAnalysis(report.deterministicAnalysis),
+      ...buildLegacyGapAnalysisResponse(report.deterministicAnalysis, strictAtsConfig.thresholds),
+      gaps: buildGapInsightsFromAnalysis(report.deterministicAnalysis, strictAtsConfig.thresholds),
     });
   } catch (error) {
     console.error("Gap analysis error:", error);
