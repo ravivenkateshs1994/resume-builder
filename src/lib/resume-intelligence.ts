@@ -9,7 +9,8 @@ import {
   type SkillCategory,
   type SkillTaxonomyEntry,
 } from "./skill-taxonomy";
-import { defaultAtsScoringService, type AtsAnalysisResult } from "./ats-engine";
+import { ATSScoringService, defaultAtsScoringService, type AtsAnalysisResult } from "./ats-engine";
+import { atsConfig, strictAtsConfig, type AtsThresholds } from "@/config/ats.config";
 
 export interface ResumeSignalExtraction {
   skills: string[];
@@ -1023,6 +1024,7 @@ function buildStrengths(report: {
   resumeSignals: ResumeSignalExtraction;
   atsCompatibilityScore: number;
   recruiterAppealScore: number;
+  thresholds: AtsThresholds;
 }): string[] {
   const strengths: string[] = [];
 
@@ -1044,11 +1046,11 @@ function buildStrengths(report: {
     );
   }
 
-  if (report.atsCompatibilityScore >= 80) {
+  if (report.atsCompatibilityScore >= report.thresholds.atsStrong) {
     strengths.push("ATS compatibility is strong.");
   }
 
-  if (report.recruiterAppealScore >= 75) {
+  if (report.recruiterAppealScore >= report.thresholds.recruiterStrong) {
     strengths.push("Presentation and impact read well for recruiters.");
   }
 
@@ -1060,6 +1062,7 @@ function buildWeaknesses(report: {
   deterministicAnalysis: AtsAnalysisResult;
   atsCompatibilityScore: number;
   recruiterAppealScore: number;
+  thresholds: AtsThresholds;
 }): string[] {
   const weaknesses: string[] = [];
 
@@ -1075,11 +1078,11 @@ function buildWeaknesses(report: {
     weaknesses.push("Some bullets could use stronger action verbs and clearer outcomes.");
   }
 
-  if (report.atsCompatibilityScore < 65) {
+  if (report.atsCompatibilityScore < report.thresholds.atsWeak) {
     weaknesses.push("ATS structure and formatting signals are weaker than ideal.");
   }
 
-  if (report.recruiterAppealScore < 65) {
+  if (report.recruiterAppealScore < report.thresholds.recruiterWeak) {
     weaknesses.push("Recruiter appeal could improve with more quantified impact.");
   }
 
@@ -1326,14 +1329,20 @@ function scoreRecruiterAppeal(analysis: AtsAnalysisResult): number {
   return Math.max(0, Math.min(100, Math.round(analysis.qualityScore * 0.4 + analysis.experienceScore * 0.35 + analysis.qualityDetails.quantifiedScore * 0.25)));
 }
 
+const strictScoringService = new ATSScoringService(strictAtsConfig);
+
 export async function buildResumeIntelligenceReport(input: {
   resumeData?: Partial<ResumeData>;
   resumeText?: string;
   jobDescription: string;
   useAi?: boolean;
   careerStage?: string;
+  /** Gap analysis uses the strict profile. Other callers keep the default thresholds. */
+  strict?: boolean;
 }): Promise<ResumeIntelligenceReport> {
   const useAi = input.useAi ?? Boolean(process.env.OPENROUTER_API_KEY);
+  const scoringConfig = input.strict ? strictAtsConfig : atsConfig;
+  const scoringService = input.strict ? strictScoringService : defaultAtsScoringService;
   const resumeTextSource = normalizeWhitespace(input.resumeText ?? composeResumeText(input.resumeData ?? {}));
 
   const [resumeSignals, jobDescriptionSignals] = await Promise.all([
@@ -1342,7 +1351,7 @@ export async function buildResumeIntelligenceReport(input: {
   ]);
 
   const scoringResumeData = buildScoringResumeData(input.resumeData, resumeSignals);
-  const deterministicAnalysis = defaultAtsScoringService.analyze(
+  const deterministicAnalysis = scoringService.analyze(
     scoringResumeData
       ? { resumeData: scoringResumeData, jobDescription: input.jobDescription }
       : { resumeText: resumeTextSource, jobDescription: input.jobDescription }
@@ -1373,12 +1382,14 @@ export async function buildResumeIntelligenceReport(input: {
       resumeSignals,
       atsCompatibilityScore,
       recruiterAppealScore,
+      thresholds: scoringConfig.thresholds,
     }),
     weaknesses: buildWeaknesses({
       missingSkills,
       deterministicAnalysis,
       atsCompatibilityScore,
       recruiterAppealScore,
+      thresholds: scoringConfig.thresholds,
     }),
     recommendations: dedupePreserveOrder([
       ...deterministicAnalysis.recommendations,

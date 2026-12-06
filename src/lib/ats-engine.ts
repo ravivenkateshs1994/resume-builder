@@ -1,5 +1,5 @@
 import type { ResumeData, WorkExperience } from "@/types/resume";
-import { atsConfig, type AtsConfig, type AtsSectionKey } from "@/config/ats.config";
+import { atsConfig, type AtsConfig, type AtsSectionKey, type AtsThresholds } from "@/config/ats.config";
 
 export type AtsInput = string | Partial<ResumeData>;
 
@@ -708,8 +708,8 @@ function parseRequiredYears(jobDescription: string): number | null {
   return Math.max(...values);
 }
 
-function scoreWordCount(wordCount: number): number {
-  const { idealWordCountMin, idealWordCountMax, shortWordCountThreshold, longWordCountThreshold } = atsConfig.quality;
+function scoreWordCount(wordCount: number, quality: AtsConfig["quality"] = atsConfig.quality): number {
+  const { idealWordCountMin, idealWordCountMax, shortWordCountThreshold, longWordCountThreshold } = quality;
 
   if (wordCount === 0) {
     return 0;
@@ -733,7 +733,7 @@ function scoreWordCount(wordCount: number): number {
   return Math.max(30, Math.round(75 - (overage / Math.max(1, shortWordCountThreshold)) * 10));
 }
 
-function scoreBulletCount(bulletCount: number, averageWordsPerBullet: number): number {
+function scoreBulletCount(bulletCount: number, averageWordsPerBullet: number, quality: AtsConfig["quality"] = atsConfig.quality): number {
   if (bulletCount === 0) {
     return 0;
   }
@@ -743,7 +743,7 @@ function scoreBulletCount(bulletCount: number, averageWordsPerBullet: number): n
       ? 40
       : bulletCount < 6
       ? 70
-      : bulletCount <= atsConfig.quality.maxBulletPoints
+      : bulletCount <= quality.maxBulletPoints
       ? 100
       : 85;
 
@@ -759,21 +759,21 @@ function scoreBulletCount(bulletCount: number, averageWordsPerBullet: number): n
   return Math.round(countScore * 0.55 + lengthScore * 0.45);
 }
 
-function scoreActionVerbs(actionVerbCount: number, bulletCount: number): number {
+function scoreActionVerbs(actionVerbCount: number, bulletCount: number, quality: AtsConfig["quality"] = atsConfig.quality): number {
   if (bulletCount === 0 || actionVerbCount === 0) {
     return 0;
   }
 
-  const ratio = Math.min(1, actionVerbCount / Math.max(1, atsConfig.quality.idealActionVerbs));
+  const ratio = Math.min(1, actionVerbCount / Math.max(1, quality.idealActionVerbs));
   return Math.round(ratio * 100);
 }
 
-function scoreQuantifiedAchievements(quantifiedAchievementCount: number, bulletCount: number): number {
+function scoreQuantifiedAchievements(quantifiedAchievementCount: number, bulletCount: number, quality: AtsConfig["quality"] = atsConfig.quality): number {
   if (bulletCount === 0 || quantifiedAchievementCount === 0) {
     return 0;
   }
 
-  const ratio = Math.min(1, quantifiedAchievementCount / Math.max(1, atsConfig.quality.idealQuantifiedAchievements));
+  const ratio = Math.min(1, quantifiedAchievementCount / Math.max(1, quality.idealQuantifiedAchievements));
   return Math.round(ratio * 100);
 }
 
@@ -1223,8 +1223,8 @@ function buildGapContext(keyword: string, analysis: AtsAnalysisResult): string {
   return `The job description mentions ${keyword}, but your resume does not surface it yet.`;
 }
 
-function buildGapImportance(index: number, analysis: AtsAnalysisResult, keyword: string): "high" | "medium" | "low" {
-  if (analysis.keywordDetails.score < 60 && index < 5) {
+function buildGapImportance(index: number, analysis: AtsAnalysisResult, keyword: string, thresholds: AtsThresholds): "high" | "medium" | "low" {
+  if (analysis.keywordDetails.score < thresholds.keywordHighGap && index < 5) {
     return "high";
   }
   if (classifyGapCategory(keyword) === "Certification" || classifyGapCategory(keyword) === "Experience") {
@@ -1236,7 +1236,7 @@ function buildGapImportance(index: number, analysis: AtsAnalysisResult, keyword:
   return "low";
 }
 
-function buildGapInsights(analysis: AtsAnalysisResult): AtsGapInsight[] {
+function buildGapInsights(analysis: AtsAnalysisResult, thresholds: AtsThresholds = atsConfig.thresholds): AtsGapInsight[] {
   const gaps: AtsGapInsight[] = [];
   const added = new Set<string>();
 
@@ -1286,7 +1286,7 @@ function buildGapInsights(analysis: AtsAnalysisResult): AtsGapInsight[] {
       id: `keyword-${slugify(keyword)}`,
       category,
       item: canonicalizeKeyword(keyword),
-      importance: buildGapImportance(index, analysis, keyword),
+      importance: buildGapImportance(index, analysis, keyword, thresholds),
       context: buildGapContext(keyword, analysis),
       learningResources: buildLearningResources(canonicalizeKeyword(keyword), category),
       practicalPlan: buildPracticalPlan(canonicalizeKeyword(keyword), category),
@@ -1697,14 +1697,14 @@ export class QualityAnalyzer {
     const bullets = resume.bulletPoints;
     const bulletCount = bullets.length;
     const averageWords = wordsPerBullet(bullets);
-    const wordCountScore = scoreWordCount(resume.wordCount);
-    const bulletScore = scoreBulletCount(bulletCount, averageWords);
+    const wordCountScore = scoreWordCount(resume.wordCount, this.config.quality);
+    const bulletScore = scoreBulletCount(bulletCount, averageWords, this.config.quality);
     const actionVerbBullets = detectActionVerbBullets(bullets);
     const quantifiedBullets = detectQuantifiedBullets(bullets);
     const actionVerbCount = actionVerbBullets.length;
     const quantifiedAchievementCount = quantifiedBullets.length;
-    const actionVerbScore = scoreActionVerbs(actionVerbCount, bulletCount);
-    const quantifiedScore = scoreQuantifiedAchievements(quantifiedAchievementCount, bulletCount);
+    const actionVerbScore = scoreActionVerbs(actionVerbCount, bulletCount, this.config.quality);
+    const quantifiedScore = scoreQuantifiedAchievements(quantifiedAchievementCount, bulletCount, this.config.quality);
     const score = Math.round((wordCountScore + bulletScore + actionVerbScore + quantifiedScore) / 4);
 
     const explanations: string[] = [];
@@ -1756,7 +1756,7 @@ export class IssueDetector {
       issues.push(`Add a ${pretty} section to improve ATS readability.`);
     }
 
-    if (analysis.keywordDetails.score < 70 && analysis.keywordDetails.missingKeywords.length > 0) {
+    if (analysis.keywordDetails.score < this.config.thresholds.keywordAlert && analysis.keywordDetails.missingKeywords.length > 0) {
       const topMissing = analysis.keywordDetails.missingKeywords.slice(0, 5);
       issues.push(`Your resume is missing ${topMissing.join(", ")} from the job description.`);
     }
@@ -2015,15 +2015,15 @@ export class ATSScoringService {
   }
 }
 
-export function buildGapInsightsFromAnalysis(analysis: AtsAnalysisResult): AtsGapInsight[] {
-  return buildGapInsights(analysis);
+export function buildGapInsightsFromAnalysis(analysis: AtsAnalysisResult, thresholds: AtsThresholds = atsConfig.thresholds): AtsGapInsight[] {
+  return buildGapInsights(analysis, thresholds);
 }
 
 export function buildGapAnalysisSummary(analysis: AtsAnalysisResult): string {
   return createSummaryText(analysis);
 }
 
-export function buildLegacyGapAnalysisResponse(analysis: AtsAnalysisResult): {
+export function buildLegacyGapAnalysisResponse(analysis: AtsAnalysisResult, thresholds: AtsThresholds = atsConfig.thresholds): {
   matchScore: number;
   matchSummary: string;
   gaps: AtsGapInsight[];
@@ -2031,7 +2031,7 @@ export function buildLegacyGapAnalysisResponse(analysis: AtsAnalysisResult): {
   return {
     matchScore: analysis.atsScore,
     matchSummary: analysis.analysisSummary,
-    gaps: buildGapInsights(analysis),
+    gaps: buildGapInsights(analysis, thresholds),
   };
 }
 
