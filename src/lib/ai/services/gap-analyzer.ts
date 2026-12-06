@@ -68,7 +68,7 @@ function serializeJobRequirements(reqs: JobRequirementsOutput): string {
 
 /**
  * Runs AI gap analysis between resume signals and job requirements.
- * Uses DeepSeek-R1 for deep analytical reasoning.
+ * Uses Nemotron 3 Ultra for deep analytical reasoning.
  */
 export async function analyzeGap(
   input: GapAnalyzerInput

@@ -2,7 +2,7 @@
  * SkillExtractionAgent
  *
  * Extracts a rich, semantically-categorized skill inventory from a parsed
- * resume using generateObject + Qwen3-235B.
+ * resume using generateObject + Nemotron 3.5 Super VL.
  *
  * Server-only. Never import from client components.
  */

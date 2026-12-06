@@ -4,6 +4,8 @@ import "./globals.css";
 import ChunkErrorHandler from "@/components/ChunkErrorHandler";
 import { AppBackdrop } from "@/components/AppBackdrop";
 import PwaRegister from "@/components/PwaRegister";
+import { DraftHydrator } from "@/components/DraftHydrator";
+import { PageTransition } from "@/components/PageTransition";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -13,6 +15,7 @@ const jakarta = Plus_Jakarta_Sans({
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-serif",
   display: "swap",
 });
@@ -111,7 +114,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2563eb",
+  themeColor: "#faf9f6",
 };
 
 export default function RootLayout({
@@ -126,7 +129,7 @@ export default function RootLayout({
         <link rel="shortcut icon" href="/career-readiness-favicon.png" />
         <link rel="apple-touch-icon" href="/career-readiness-desktop-logo.png" sizes="180x180" />
       </head>
-      <body className={`${jakarta.variable} ${playfair.variable} relative isolate overflow-x-hidden bg-[#06141d] text-slate-100 antialiased`}>
+      <body className={`${jakarta.variable} ${playfair.variable} relative isolate overflow-x-hidden bg-[#faf9f6] text-[#181d27] antialiased`}>
         <a href="#content" className="skip-link">
           Skip to main content
         </a>
@@ -137,9 +140,10 @@ export default function RootLayout({
         />
         <ChunkErrorHandler />
         <PwaRegister />
+        <DraftHydrator />
         <AppBackdrop />
         <div className="relative z-10">
-          <main id="content" role="main">{children}</main>
+          <main id="content" role="main"><PageTransition>{children}</PageTransition></main>
         </div>
       </body>
     </html>

@@ -17,7 +17,7 @@ export const coachAgent: Agent<CoachRequest, string> = {
   name: "CoachAgent",
   task: "careerCoach",
   description:
-    "Provides personalized career coaching responses grounded in the candidate's resume and gap analysis using DeepSeek-R1.",
+    "Provides personalized career coaching responses grounded in the candidate's resume and gap analysis using Nemotron 3 Ultra.",
 
   async run(input: CoachRequest): Promise<AgentResult<string>> {
     return runAgent(() => getCoachResponse(input), resolveModel("careerCoach"));

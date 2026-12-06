@@ -16,6 +16,7 @@ import ActivityTimeline from "@/components/dashboard/ActivityTimeline";
 import EmptyState from "@/components/dashboard/EmptyState";
 import HeroCard from "@/components/dashboard/HeroCard";
 import StatCards from "@/components/dashboard/StatCards";
+import ContinueCard from "@/components/dashboard/ContinueCard";
 import type { ResumeData } from "@/types/resume";
 import CareerStageModal from "@/components/CareerStageModal";
 import { getCareerStage } from "@/lib/careerStage";
@@ -42,43 +43,73 @@ function SideNav({
   const initials = (name ?? email ?? "U").split(" ").map((n) => n[0] || "").join("").slice(0, 2).toUpperCase();
 
   return (
-    <aside className="hidden md:flex md:flex-col w-64 shrink-0 gap-6">
-      <div className="crp-panel p-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-violet-500 text-white font-semibold shadow-[0_0_24px_rgba(103,232,249,0.24)]">{initials}</div>
-          <div>
-            <p className="text-sm font-semibold text-slate-100">{name ?? (email ? email.split("@")[0] : "User")}</p>
-            <p className="text-xs text-slate-400">Workspace</p>
+    <aside className="hidden w-72 shrink-0 flex-col gap-5 lg:flex">
+      <div className="overflow-hidden rounded-3xl border border-[#dedad0] bg-white shadow-xs">
+        <div className="border-b border-[#cfd7f0] bg-[#eceffa] p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#cfd7f0] bg-white font-bold text-[#2c3275]">
+              {initials}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-[#181d27]">{name ?? (email ? email.split("@")[0] : "User")}</p>
+              <p className="text-xs text-[#596377]">Workspace</p>
+            </div>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2">
-          <button onClick={() => setTab('resumes')} className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl border text-left transition ${tab === 'resumes' ? 'border-cyan-400/20 bg-cyan-400/10 text-cyan-100 font-semibold' : 'border-white/5 bg-white/0 text-slate-300 hover:bg-white/5 hover:text-slate-100'}`}>
+        <div className="flex flex-col gap-2 p-3">
+          <button
+            onClick={() => setTab("resumes")}
+            className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-left text-sm transition ${
+              tab === "resumes"
+                ? "border-[#181d27] bg-[#181d27] font-semibold text-white"
+                : "border-transparent bg-[#faf9f6] text-[#414b5c] hover:border-[#dedad0] hover:text-[#181d27]"
+            }`}
+          >
             <span>Resumes</span>
-            <span className="inline-flex items-center justify-center rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs font-semibold text-slate-200">{resumesCount}</span>
+            <span
+              className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-bold ${
+                tab === "resumes" ? "bg-white/20 text-white" : "border border-[#dedad0] bg-white text-[#181d27]"
+              }`}
+            >
+              {resumesCount}
+            </span>
           </button>
-          <button onClick={() => setTab('analysis')} className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl border text-left transition ${tab === 'analysis' ? 'border-violet-400/20 bg-violet-400/10 text-violet-100 font-semibold' : 'border-white/5 bg-white/0 text-slate-300 hover:bg-white/5 hover:text-slate-100'}`}>
+          <button
+            onClick={() => setTab("analysis")}
+            className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-left text-sm transition ${
+              tab === "analysis"
+                ? "border-[#181d27] bg-[#181d27] font-semibold text-white"
+                : "border-transparent bg-[#faf9f6] text-[#414b5c] hover:border-[#dedad0] hover:text-[#181d27]"
+            }`}
+          >
             <span>Analysis</span>
-            <span className="inline-flex items-center justify-center rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs font-semibold text-slate-200">{analysisCount}</span>
+            <span
+              className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-bold ${
+                tab === "analysis" ? "bg-white/20 text-white" : "border border-[#dedad0] bg-white text-[#181d27]"
+              }`}
+            >
+              {analysisCount}
+            </span>
           </button>
         </div>
       </div>
 
       {priorityActions.length > 0 && (
-        <div className="crp-panel p-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Priority</p>
-          <div className="mt-3 flex flex-col gap-2">
+        <div className="rounded-3xl border border-[#e5cfc2] bg-[#f8efea] p-4">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#733724]">Priority</p>
+          <div className="mt-3 flex flex-col gap-2.5">
             {priorityActions.map((a, i) => (
-              <div key={`${a.title}-${i}`} className="rounded-2xl border border-white/8 bg-white/3 p-2.5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-slate-100">{a.title}</p>
-                    <p className="mt-1 text-xs text-slate-400">{a.detail}</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <button onClick={a.onClick} className="crp-btn crp-btn-primary crp-btn-sm">{a.cta}</button>
-                      <button onClick={() => onDismissAction?.(a.title)} className="crp-btn crp-btn-ghost crp-btn-sm">Dismiss</button>
-                    </div>
-                  </div>
+              <div key={`${a.title}-${i}`} className="rounded-2xl border border-[#e5cfc2] bg-white p-3.5">
+                <p className="text-sm font-bold text-[#181d27]">{a.title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-[#414b5c]">{a.detail}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button onClick={a.onClick} className="crp-btn crp-btn-primary crp-btn-sm">
+                    {a.cta}
+                  </button>
+                  <button onClick={() => onDismissAction?.(a.title)} className="crp-btn crp-btn-ghost crp-btn-sm">
+                    Dismiss
+                  </button>
                 </div>
               </div>
             ))}
@@ -96,8 +127,6 @@ function MobileNav({
   setTab,
   resumesCount = 0,
   analysisCount = 0,
-  priorityActions = [],
-  onDismissAction,
 }: {
   name?: string | null;
   email?: string | null;
@@ -111,46 +140,46 @@ function MobileNav({
   const initials = (name ?? email ?? "U").split(" ").map((n) => n[0] || "").join("").slice(0, 2).toUpperCase();
 
   return (
-    <section className="crp-panel md:hidden space-y-3 p-4">
-      <div className="rounded-2xl border border-white/8 bg-white/3 p-4">
+    <section className="space-y-3 rounded-3xl border border-[#dedad0] bg-white p-4 shadow-xs lg:hidden">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#cfd7f0] bg-[#eceffa] p-3.5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-violet-500 text-white font-semibold shadow-[0_0_24px_rgba(103,232,249,0.2)]">{initials}</div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#cfd7f0] bg-white font-bold text-[#2c3275]">
+            {initials}
+          </div>
           <div>
-            <p className="text-sm font-semibold text-slate-100">{name ?? (email ? email.split("@")[0] : "User")}</p>
-            <p className="text-xs text-slate-400">Workspace</p>
+            <p className="text-sm font-bold text-[#181d27]">{name ?? (email ? email.split("@")[0] : "User")}</p>
+            <p className="text-xs text-[#596377]">Workspace</p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/8 bg-white/3 p-2">
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={() => setTab('resumes')}
-            className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
-              tab === 'resumes'
-                ? 'border border-cyan-400/20 bg-cyan-400/10 text-cyan-100'
-                : 'text-slate-300 hover:bg-white/5 hover:text-slate-100'
-            }`}
-          >
-            <span>Resumes</span>
-            <span className="inline-flex min-w-6 items-center justify-center rounded-full border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200">
-              {resumesCount}
-            </span>
-          </button>
-          <button
-            onClick={() => setTab('analysis')}
-            className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
-              tab === 'analysis'
-                ? 'border border-violet-400/20 bg-violet-400/10 text-violet-100'
-                : 'text-slate-300 hover:bg-white/5 hover:text-slate-100'
-            }`}
-          >
-            <span>Analysis</span>
-            <span className="inline-flex min-w-6 items-center justify-center rounded-full border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200">
-              {analysisCount}
-            </span>
-          </button>
-        </div>
+      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[#dedad0] bg-[#f2f0ea] p-1.5">
+        <button
+          onClick={() => setTab("resumes")}
+          className={`flex items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
+            tab === "resumes"
+              ? "bg-white text-[#181d27] shadow-xs"
+              : "text-[#414b5c] hover:text-[#181d27]"
+          }`}
+        >
+          <span>Resumes</span>
+          <span className="inline-flex min-w-6 items-center justify-center rounded-full border border-[#dedad0] bg-[#faf9f6] px-1.5 py-0.5 text-[10px] font-bold text-[#181d27]">
+            {resumesCount}
+          </span>
+        </button>
+        <button
+          onClick={() => setTab("analysis")}
+          className={`flex items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
+            tab === "analysis"
+              ? "bg-white text-[#181d27] shadow-xs"
+              : "text-[#414b5c] hover:text-[#181d27]"
+          }`}
+        >
+          <span>Analysis</span>
+          <span className="inline-flex min-w-6 items-center justify-center rounded-full border border-[#dedad0] bg-[#faf9f6] px-1.5 py-0.5 text-[10px] font-bold text-[#181d27]">
+            {analysisCount}
+          </span>
+        </button>
       </div>
     </section>
   );
@@ -384,11 +413,8 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="home-shell crp-shell relative isolate min-h-screen">
+    <div className="home-shell crp-shell relative isolate min-h-screen text-[#181d27]">
       <SiteHeader />
-      <div aria-hidden="true" className="home-grid-overlay pointer-events-none absolute inset-0 opacity-50" />
-      <div aria-hidden="true" className="home-hero-deco pointer-events-none absolute inset-0 opacity-60" />
-      <div aria-hidden="true" className="dashboard-hero-scan pointer-events-none absolute inset-0" />
       {showCareerModal && (
         <CareerStageModal
           onComplete={(stage) => {
@@ -402,20 +428,44 @@ export default function DashboardPage() {
         aria-live={toast?.type === "error" ? "assertive" : "polite"}
         aria-atomic="true"
         role={toast?.type === "error" ? "alert" : "status"}
-        className={`fixed top-6 right-6 z-50 rounded-md px-4 py-2 text-sm shadow-lg transition-opacity duration-200 ${
+        className={`fixed right-4 top-24 z-50 max-w-[calc(100vw-2rem)] rounded-2xl px-4 py-3 text-sm font-semibold shadow-[0_18px_40px_-18px_rgba(18,22,46,0.45)] transition-all duration-300 sm:right-6 ${
           toast
-            ? toast.type === "error"
-              ? "bg-red-600 text-white"
-              : toast.type === "success"
-              ? "bg-emerald-600 text-white"
-              : "bg-slate-800 text-white"
-            : "pointer-events-none opacity-0"
+            ? `translate-y-0 opacity-100 ${
+                toast.type === "error"
+                  ? "border border-[#e5cfc2] bg-[#f8efea] text-[#733724]"
+                  : toast.type === "success"
+                  ? "border border-[#c3ddd0] bg-[#e8f3ee] text-[#1b543f]"
+                  : "border border-[#2b3262] bg-[#1a2048] text-white"
+              }`
+            : "pointer-events-none -translate-y-2 opacity-0"
         }`}
       >
         {toast?.message ?? ""}
       </div>
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-3 md:py-4">
-        <div className="space-y-4 md:hidden">
+
+      {/* Top Executive KPI & Cockpit Band */}
+      <section className="border-b border-[#dedad0] bg-[#f2f0ea]/75">
+        <div className="mx-auto max-w-7xl space-y-5 px-4 py-8 sm:px-6">
+          <HeroCard userName={userFullName ?? undefined} />
+          <ContinueCard
+            latestScore={
+              typeof latestAnalysis?.result?.score === "number"
+                ? Math.max(0, Math.min(100, Math.round(latestAnalysis.result.score * 100)))
+                : null
+            }
+            latestScanDate={
+              latestAnalysis?.createdAt ? new Date(latestAnalysis.createdAt).toLocaleDateString() : null
+            }
+            latestResumeTitle={
+              [...resumes].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]?.title ?? null
+            }
+          />
+          <StatCards stats={dashboardStats} />
+        </div>
+      </section>
+
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <div className="space-y-4 lg:hidden">
           <MobileNav
             name={userFullName ?? null}
             email={userEmail ?? null}
@@ -428,7 +478,7 @@ export default function DashboardPage() {
           />
         </div>
 
-        <div className="mt-4 flex flex-col gap-4 md:mt-0 md:flex-row">
+        <div className="mt-5 flex flex-col gap-6 lg:mt-0 lg:flex-row lg:items-start">
           <SideNav
             name={userFullName ?? null}
             email={userEmail ?? null}
@@ -440,17 +490,11 @@ export default function DashboardPage() {
             onDismissAction={(title) => setDismissedActions((s) => [...s, title])}
           />
 
-          <div className="flex-1 space-y-4">
-            <section className="crp-panel relative overflow-hidden p-3 sm:p-4">
-              <div className="relative z-10 space-y-4">
-                <HeroCard userName={userFullName ?? undefined} />
-              </div>
-            </section>
-
+          <div className="min-w-0 flex-1 space-y-6">
             {confirm && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-slate-900/95 p-6 shadow-[0_30px_80px_-40px_rgba(103,232,249,0.45)] backdrop-blur-xl">
-                  <p className="mb-5 text-sm leading-relaxed text-slate-300">{confirm.message}</p>
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#181d27]/40 p-4">
+                <div className="w-full max-w-sm rounded-3xl border border-[#dedad0] bg-white p-6 shadow-2xl">
+                  <p className="mb-5 text-sm leading-relaxed text-[#414b5c]">{confirm.message}</p>
                   <div className="flex justify-end gap-3">
                     <button
                       type="button"
@@ -515,24 +559,24 @@ export default function DashboardPage() {
               </div>
             )}
 
-            <ScrollReveal delayMs={180}>
+            <ScrollReveal delayMs={100}>
               {tab === "resumes" ? (
-                <section className="space-y-4">
-                  <div className="flex items-center justify-between gap-4">
+                <section className="space-y-5">
+                  <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e2dfd7] pb-4">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Saved Resumes</p>
-                      <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-100">Saved resumes</h2>
-                      <p className="mt-1 text-sm text-slate-400">Manage saved resumes and open them in the builder.</p>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#596377]">Saved Resumes</p>
+                      <h2 className="font-editorial mt-1 text-2xl font-bold tracking-tight text-[#181d27] sm:text-3xl">Saved resumes</h2>
+                      <p className="mt-1 text-sm text-[#414b5c]">Manage saved resumes and open them in the builder.</p>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate-200">
-                        <BriefcaseBusiness className="h-3.5 w-3.5 text-slate-300" />
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[#cfd7f0] bg-[#eceffa] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#2c3275]">
+                        <BriefcaseBusiness className="h-3.5 w-3.5" />
                         {resumes.length} resumes
                       </div>
                       <select
                         value={templateFilter}
                         onChange={(e) => setTemplateFilter(e.target.value)}
-                        className="crp-select rounded-xl border border-white/10 bg-slate-950/70 px-2 py-1.5 text-sm text-slate-100"
+                        className="rounded-xl border border-[#cbc7bc] bg-white px-3 py-2 text-xs font-semibold text-[#181d27]"
                         aria-label="Filter by template"
                       >
                         <option value="">All templates</option>
@@ -545,8 +589,8 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-                    <div className="lg:col-span-2">
+                  <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+                    <div className="xl:col-span-2">
                       <ResumeList
                         resumes={resumes}
                         analyses={analysis}
@@ -560,10 +604,10 @@ export default function DashboardPage() {
                       />
 
                       {resumesError && (
-                        <div className="mt-3 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+                        <div className="mt-3 rounded-xl border border-[#e5cfc2] bg-[#f8efea] px-4 py-3 text-sm text-[#733724]">
                           {resumesError}
                           {authRequired && (
-                            <button type="button" onClick={() => router.push("/login")} className="ml-3 underline">
+                            <button type="button" onClick={() => router.push("/login")} className="ml-3 font-semibold underline">
                               Sign in
                             </button>
                           )}
@@ -571,7 +615,7 @@ export default function DashboardPage() {
                       )}
                     </div>
 
-                    <div className="flex flex-col gap-6 lg:col-span-3">
+                    <div className="flex flex-col gap-6 xl:col-span-3">
                       {resumes.length === 0 && !loading ? (
                         <EmptyState onCreate={() => router.push("/create")} />
                       ) : (
@@ -591,21 +635,21 @@ export default function DashboardPage() {
                   </div>
                 </section>
               ) : (
-                <section className="space-y-4">
-                  <div className="flex items-center justify-between gap-4">
+                <section className="space-y-5">
+                  <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e2dfd7] pb-4">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Saved analysis</p>
-                      <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-100">Saved analysis</h2>
-                      <p className="mt-1 text-sm text-slate-400">Open previous analysis, re-run, or export them.</p>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#596377]">Saved analysis</p>
+                      <h2 className="font-editorial mt-1 text-2xl font-bold tracking-tight text-[#181d27] sm:text-3xl">Saved analysis</h2>
+                      <p className="mt-1 text-sm text-[#414b5c]">Open previous analysis, re-run, or export them.</p>
                     </div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate-200">
-                      <BriefcaseBusiness className="h-3.5 w-3.5 text-slate-300" />
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[#cfd7f0] bg-[#eceffa] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#2c3275]">
+                      <BriefcaseBusiness className="h-3.5 w-3.5" />
                       {analysis.length} analysis
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-                    <div className="lg:col-span-2">
+                  <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+                    <div className="xl:col-span-2">
                       <ResumeList
                         resumes={resumes}
                         analyses={analysis}
@@ -618,34 +662,36 @@ export default function DashboardPage() {
                       />
                     </div>
 
-                    <div className="flex flex-col gap-6 lg:col-span-3">
+                    <div className="flex flex-col gap-6 xl:col-span-3">
                       {analysis.length === 0 && !loading ? (
-                        <div className="crp-card-soft p-8 text-center">
-                          <h3 className="mb-2 text-lg font-semibold text-slate-900">No saved analysis yet</h3>
-                          <p className="mb-4 text-sm text-slate-600">Analyze a job description to get AI-driven recommendations and ATS scores.</p>
+                        <div className="rounded-3xl border border-[#dedad0] bg-white p-8 text-center">
+                          <h3 className="font-editorial mb-2 text-xl font-bold text-[#181d27]">No saved analysis yet</h3>
+                          <p className="mb-4 text-sm text-[#414b5c]">Analyze a job description to get AI-driven recommendations and ATS scores.</p>
                           <div className="flex justify-center">
-                            <button type="button" onClick={() => router.push("/gap-analysis/analysis")} className="crp-btn-primary px-4 py-2">
+                            <button type="button" onClick={() => router.push("/gap-analysis/analysis")} className="crp-btn-primary px-5 py-2.5 text-sm">
                               Create Analysis
                             </button>
                           </div>
                         </div>
                       ) : selectedId == null ? (
-                        <div className="crp-card p-6 text-center text-slate-600">Select an analysis to view details.</div>
+                        <div className="rounded-3xl border border-[#dedad0] bg-white p-6 text-center text-sm text-[#414b5c]">
+                          Select an analysis to view details.
+                        </div>
                       ) : (
                         (() => {
                           const item = analysis.find((a) => a.id === selectedId);
-                          if (!item) return <div className="crp-card p-6 text-sm text-slate-500">Analysis not found.</div>;
+                          if (!item) return <div className="rounded-3xl border border-[#dedad0] bg-white p-6 text-sm text-[#596377]">Analysis not found.</div>;
 
                           const score = item.result?.score != null ? Math.round(item.result.score * 100) : null;
                           const missing: string[] = item.result?.missingSkills ?? [];
                           const recommendations: string[] = item.result?.recommendations ?? [];
 
                           return (
-                            <div className="crp-card p-6">
-                              <div className="flex items-start justify-between">
+                            <div className="rounded-3xl border border-[#dedad0] bg-white p-6 shadow-xs">
+                              <div className="flex items-start justify-between gap-3">
                                 <div>
-                                  <h3 className="text-lg font-semibold">{item.targetRole || "Analysis"}</h3>
-                                  <p className="text-xs text-slate-500">{new Date(item.createdAt).toLocaleString()}</p>
+                                  <h3 className="font-editorial text-xl font-bold text-[#181d27]">{item.targetRole || "Analysis"}</h3>
+                                  <p className="text-xs text-[#596377]">{new Date(item.createdAt).toLocaleString()}</p>
                                 </div>
                                 <div className="flex gap-2">
                                   <button
@@ -663,14 +709,14 @@ export default function DashboardPage() {
                                         setTimeout(() => setToast(null), 3000);
                                       }
                                     }}
-                                    className="crp-btn-primary px-3 py-1"
+                                    className="crp-btn-primary px-4 py-1.5 text-sm"
                                   >
                                     Open
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirm({ id: item.id, type: "delete-analysis", message: "Delete this analysis? This cannot be undone." })}
-                                    className="crp-btn-ghost px-3 py-1"
+                                    className="crp-btn-ghost px-3 py-1.5 text-sm"
                                   >
                                     Delete
                                   </button>
@@ -678,28 +724,26 @@ export default function DashboardPage() {
                               </div>
 
                               <div className="mt-4">
-                                <p className="mb-2 font-semibold">Job description</p>
-                                <div className="max-h-56 overflow-auto whitespace-pre-wrap rounded-md border bg-slate-50 p-3 text-sm">
+                                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#596377]">Job description</p>
+                                <div className="max-h-56 overflow-auto whitespace-pre-wrap rounded-2xl border border-[#dedad0] bg-[#faf9f6] p-3.5 text-sm text-[#414b5c]">
                                   {item.jobDescription || "(none)"}
                                 </div>
                               </div>
 
                               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 {score != null && (
-                                  <div className="crp-score-card p-4">
-                                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Match score</p>
-                                    <p className={`mt-1 text-3xl font-extrabold ${score >= 70 ? "text-emerald-600" : score >= 45 ? "text-amber-600" : "text-rose-500"}`}>
-                                      {score}%
-                                    </p>
+                                  <div className="rounded-2xl border border-[#c3ddd0] bg-[#e8f3ee] p-4">
+                                    <p className="text-xs font-bold uppercase tracking-wide text-[#1b543f]">Match score</p>
+                                    <p className="font-editorial mt-1 text-3xl font-bold text-[#181d27]">{score}%</p>
                                   </div>
                                 )}
 
                                 {missing.length > 0 && (
-                                  <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4">
-                                    <p className="mb-2 text-xs font-bold uppercase tracking-wide text-amber-700">Missing skills</p>
-                                    <div className="flex flex-wrap gap-2">
+                                  <div className="rounded-2xl border border-[#e5cfc2] bg-[#f8efea] p-4">
+                                    <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#733724]">Missing skills</p>
+                                    <div className="flex flex-wrap gap-1.5">
                                       {missing.map((sk, i) => (
-                                        <span key={i} className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+                                        <span key={i} className="rounded-full border border-[#e5cfc2] bg-white px-2.5 py-0.5 text-xs font-medium text-[#733724]">
                                           {sk}
                                         </span>
                                       ))}
@@ -708,9 +752,9 @@ export default function DashboardPage() {
                                 )}
 
                                 {recommendations.length > 0 && (
-                                  <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-4 sm:col-span-2">
-                                    <p className="mb-2 text-xs font-bold uppercase tracking-wide text-indigo-700">Recommendations</p>
-                                    <ul className="space-y-1 text-sm text-slate-700">
+                                  <div className="rounded-2xl border border-[#cfd7f0] bg-[#eceffa] p-4 sm:col-span-2">
+                                    <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#2c3275]">Recommendations</p>
+                                    <ul className="space-y-1 text-sm text-[#181d27]">
                                       {recommendations.map((r: any, i: number) => (
                                         <li key={i}>→ {r}</li>
                                       ))}

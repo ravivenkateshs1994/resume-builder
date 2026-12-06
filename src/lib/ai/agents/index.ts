@@ -9,7 +9,7 @@ export {
   type InterviewPrepInput,
 } from "./coach-agent";
 
-// ── ResumeParserAgent (generateObject + Qwen3-235B + retry) ──────────────────
+// ── ResumeParserAgent (generateObject + Nemotron 3.5 Super VL + retry) ──────────────────
 export {
   resumeParserAgent,
   resumeParserNode,
@@ -42,7 +42,7 @@ export type {
   SkillNormalizationFailure,
   SkillNormalizationErrorKind,
 } from "./skill-normalization-agent";
-// ── SkillExtractionAgent (generateObject + Qwen3-235B + retry) ───────────────
+// ── SkillExtractionAgent (generateObject + Nemotron 3.5 Super VL + retry) ───────────────
 export {
   skillExtractionAgent,
   skillExtractionNode,
@@ -60,7 +60,7 @@ export type {
   SkillEntry,
 } from "./skill-extraction-agent";
 
-// ── GapAnalysisAgent (generateObject + DeepSeek R1 + retry) ─────────────────
+// ── GapAnalysisAgent (generateObject + Nemotron 3 Ultra + retry) ─────────────────
 export {
   gapAnalysisAgentInstance,
   gapAnalysisAgentNode,
@@ -79,7 +79,7 @@ export type {
   MarketDemandEntry,
 } from "./gap-analysis-agent";
 
-// ── ATSAnalysisAgent (generateObject + DeepSeek R1 + retry) ─────────────────
+// ── ATSAnalysisAgent (generateObject + Nemotron 3 Ultra + retry) ─────────────────
 export {
   atsAnalysisAgent,
   atsAnalysisNode,
@@ -99,7 +99,7 @@ export type {
 export type { ResumeAgentOutput } from "./resume-agent";
 export type { GapAgentInput, GapAgentOutput } from "./gap-agent";
 
-// ── RoadmapGeneratorAgent (generateObject + DeepSeek R1 + retry) ──────────────
+// ── RoadmapGeneratorAgent (generateObject + Nemotron 3 Ultra + retry) ──────────────
 export {
   roadmapGeneratorAgent,
   roadmapGeneratorNode,

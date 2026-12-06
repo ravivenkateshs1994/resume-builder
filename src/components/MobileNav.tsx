@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
+import { BrandLogoPlinth } from "@/components/ui/EditorialPrimitives";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -24,7 +24,9 @@ export default function MobileNav() {
   const lastFocusedRef = useRef<HTMLElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -36,9 +38,9 @@ export default function MobileNav() {
 
     const node = overlayRef.current;
     if (node) {
-      const focusable = Array.from(node.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      ));
+      const focusable = Array.from(
+        node.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      );
       if (focusable.length) focusable[0].focus();
     }
 
@@ -50,9 +52,9 @@ export default function MobileNav() {
       if (e.key === "Tab") {
         const node = overlayRef.current;
         if (!node) return;
-        const focusable = Array.from(node.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )).filter(Boolean);
+        const focusable = Array.from(
+          node.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter(Boolean);
         if (!focusable.length) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -71,7 +73,9 @@ export default function MobileNav() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   const closeMenu = () => {
     setOpen(false);
@@ -85,9 +89,9 @@ export default function MobileNav() {
     <div
       ref={overlayRef}
       id="mobile-navigation-panel"
-      style={{ backgroundColor: "#06141d", position: "fixed", inset: 0, zIndex: 99999 }}
-      className={`flex flex-col md:hidden transition-opacity duration-300 ${
-        open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+      style={{ backgroundColor: "#faf9f6", position: "fixed", inset: 0, zIndex: 99999 }}
+      className={`flex flex-col md:hidden transition-all duration-300 ease-out motion-reduce:transition-none ${
+        open ? "translate-y-0 opacity-100 pointer-events-auto" : "-translate-y-3 opacity-0 pointer-events-none"
       }`}
       aria-hidden={!open}
       role="dialog"
@@ -95,63 +99,57 @@ export default function MobileNav() {
       aria-label="Site navigation"
     >
       {/* Top bar */}
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 bg-slate-950/80 px-4 md:px-6">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 max-w-[156px] items-center sm:h-10 sm:max-w-[200px]">
-            <Image
-              src="/career-readiness-desktop-logo.png"
-              alt="Career Readiness"
-              width={2172}
-              height={724}
-              className="h-full w-auto max-w-full object-contain"
-              priority
-            />
-          </div>
-        </div>
-        {/* Close button inside overlay */}
+      <div
+        className="flex h-16 shrink-0 items-center justify-between border-b border-[#2b3262] px-4"
+        style={{ background: "linear-gradient(100deg, #12162e 0%, #1a2048 52%, #151a3b 100%)" }}
+      >
+        <BrandLogoPlinth size="sm" variant="bare" priority />
         <button
           ref={(el) => el?.focus()}
           type="button"
           aria-label="Close menu"
           onClick={closeMenu}
-          className="flex h-10 w-10 items-center justify-center rounded-md border border-white/10 bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a5b4fc]"
         >
-          <svg className="h-4 w-4 text-slate-200" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M6 18L18 6M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
       </div>
 
-      {/* Nav links — centered vertically */}
-      <nav className="flex flex-1 flex-col justify-center px-8 gap-1">
-        {NAV_LINKS.map((link) => {
-          const active = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={closeMenu}
-              className={`rounded-xl px-5 py-4 text-base font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
-                active
-                  ? "bg-cyan-400/15 text-cyan-100 border border-cyan-300/40"
-                  : "text-slate-200 hover:bg-white/10"
-              }`}
-            >
-              {link.label}
-            </Link>
-          );
-        })}
+      {/* Editorial Ledger Nav Links */}
+      <nav className="flex-1 overflow-y-auto px-6 pt-8">
+        <div className="divide-y divide-[#e2dfd7] border-y border-[#e2dfd7]">
+          {NAV_LINKS.map((link, index) => {
+            const active = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={closeMenu}
+                className={`flex items-center justify-between px-3 py-4 text-lg font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3e3bb8] ${
+                  active ? "bg-[#eceffa] text-[#2c3275]" : "text-[#181d27] hover:bg-[#f2f0ea]"
+                }`}
+              >
+                <span>{link.label}</span>
+                <span className="text-xs font-bold tracking-[0.14em] text-[#596377]">0{index + 1}</span>
+              </Link>
+            );
+          })}
+        </div>
       </nav>
 
       <div className="shrink-0 px-6 pb-8">
         {isLoggedIn ? (
-            <div className="mt-4 border-t border-white/10 pt-4">
-            <div className="text-sm text-slate-300">Signed in as</div>
-            <div className="mb-3 truncate text-sm font-medium text-slate-100">{userFullName ?? userEmail ?? "Account"}</div>
+          <div className="rounded-2xl border border-[#cfd7f0] bg-[#eceffa] p-4">
+            <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#596377]">Signed in as</div>
+            <div className="mb-3 mt-1 truncate text-sm font-bold text-[#181d27]">
+              {userFullName ?? userEmail ?? "Account"}
+            </div>
             <Link
               href="/dashboard"
               onClick={closeMenu}
-              className="block w-full rounded-xl bg-indigo-600 px-4 py-3 text-center font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+              className="block w-full rounded-xl bg-[#181d27] px-4 py-3 text-center text-sm font-semibold text-white"
             >
               My Dashboard
             </Link>
@@ -161,31 +159,30 @@ export default function MobileNav() {
                 closeMenu();
                 void signOut();
               }}
-              className="mt-2 block w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center font-medium text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              className="mt-2 block w-full rounded-xl border border-[#cbc7bc] bg-white px-4 py-2.5 text-center text-sm font-medium text-[#181d27]"
             >
               Logout
             </button>
           </div>
         ) : (
-          <div className="mt-4 border-t border-white/10 pt-4">
+          <div className="pt-2">
             <Link
               href="/login"
               onClick={closeMenu}
-              className="block w-full rounded-xl bg-indigo-600 px-4 py-3 text-center font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+              className="block w-full rounded-full bg-[#181d27] px-4 py-3.5 text-center text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(18,22,46,0.6)]"
             >
               Login
             </Link>
           </div>
         )}
 
-        <p className="mt-4 text-center text-xs text-slate-400">Career Readiness Platform</p>
+        <p className="mt-4 text-center text-xs font-medium text-[#596377]">Career Readiness Platform</p>
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Hamburger button */}
       <button
         ref={menuButtonRef}
         type="button"
@@ -200,13 +197,12 @@ export default function MobileNav() {
           lastFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
           setOpen(true);
         }}
-        className="relative flex h-10 w-10 items-center justify-center rounded-md md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a5b4fc] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a2048]"
         style={{ zIndex: 100000 }}
       >
-        <Menu className="h-5 w-5 text-slate-200" aria-hidden="true" />
+        <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
 
-      {/* Portal: renders outside any stacking context */}
       {mounted && createPortal(overlay, document.body)}
     </>
   );

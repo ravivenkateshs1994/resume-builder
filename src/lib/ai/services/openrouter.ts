@@ -79,7 +79,7 @@ function toCoreMessages(messages: ChatMessage[]): ModelMessage[] {
 // ── JSON Sanitization ─────────────────────────────────────────────────────────
 
 function sanitizeJsonOutput(raw: string): string {
-  // Strip reasoning-model think blocks (DeepSeek-R1, Qwen3 with thinking)
+  // Strip reasoning-model think blocks (Nemotron 3 Ultra, Qwen3 with thinking)
   let cleaned = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
   // Strip markdown code fences
   cleaned = cleaned

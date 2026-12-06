@@ -24,7 +24,7 @@ export const roadmapAgent: Agent<RoadmapAgentInput, CareerRoadmapOutput> = {
   name: "RoadmapAgent",
   task: "roadmapGeneration",
   description:
-    "Generates a phased, resource-rich career learning roadmap from gap analysis results using DeepSeek-R1.",
+    "Generates a phased, resource-rich career learning roadmap from gap analysis results using Nemotron 3 Ultra.",
 
   async run(
     input: RoadmapAgentInput

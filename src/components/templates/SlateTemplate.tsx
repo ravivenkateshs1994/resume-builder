@@ -1,4 +1,5 @@
 import type { ResumeData } from "@/types/resume";
+import { CertBadge } from "@/components/CertBadge";
 import { createTemplateTheme, getDefaultTemplateAccent } from "@/lib/templateTheme";
 import HeadshotAvatar from "@/components/HeadshotAvatar";
 
@@ -120,7 +121,7 @@ export default function SlateTemplate({ data, accentColor }: Props) {
             <div className="space-y-2">
               {certifications.map((c) => (
                 <div key={c.id} className="space-y-0.5">
-                  <p className="text-xs font-medium leading-tight" style={{ color: theme.contrast }}>{c.name}</p>
+                  <p className="text-xs font-medium leading-tight" style={{ color: theme.contrast }}><CertBadge src={c.badgeUrl} />{c.name}</p>
                   <p className="text-[10px]" style={{ color: theme.accentMuted }}>{c.issuer}</p>
                   {!c.neverExpires && c.validTo && (
                     <p className="text-[10px]" style={{ color: theme.accentMuted }}>{c.validTo}</p>

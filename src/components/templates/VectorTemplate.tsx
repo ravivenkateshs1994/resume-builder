@@ -1,4 +1,5 @@
 import type { ResumeData } from "@/types/resume";
+import { CertBadge } from "@/components/CertBadge";
 import { createTemplateTheme, getDefaultTemplateAccent } from "@/lib/templateTheme";
 
 interface Props {
@@ -137,7 +138,7 @@ export default function VectorTemplate({ data, accentColor }: Props) {
               {certifications.map((c) => (
                 <div key={c.id} className="flex justify-between items-baseline gap-2">
                   <div className="min-w-0">
-                    <span className="font-semibold text-gray-800 truncate">{c.name}</span>
+                    <span className="font-semibold text-gray-800 truncate"><CertBadge src={c.badgeUrl} />{c.name}</span>
                     {c.issuer && (
                       <span className="text-gray-400 text-[11px] ml-1.5">{c.issuer}</span>
                     )}

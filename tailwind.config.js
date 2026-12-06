@@ -8,20 +8,35 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "sans-serif"],
-        serif: ["Georgia", "serif"],
+        sans: ["var(--font-sans)", "Inter", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
       },
       colors: {
         brand: {
-          50: "#eff6ff",
-          100: "#dbeafe",
-          500: "#4F46E5",
-          600: "#4338CA",
-          700: "#3730A3",
-          900: "#1e3a8a",
+          50: "#eceffa",
+          100: "#dfe5f7",
+          500: "#3e3bb8",
+          600: "#34319e",
+          700: "#2c2985",
+          900: "#181d27",
+        },
+        pastel: {
+          porcelain: "#faf9f6",
+          alabaster: "#f2f0ea",
+          stone: "#eae7df",
+          periwinkle: "#eceffa",
+          sage: "#e8f3ee",
+          clay: "#f8efea",
+          sky: "#e9f3f8",
+          butter: "#faf4e4",
+        },
+        ink: {
+          DEFAULT: "#181d27",
+          secondary: "#414b5c",
+          muted: "#596377",
         },
         primary: {
-          DEFAULT: "#4F46E5",
+          DEFAULT: "#181d27",
         },
       },
     },

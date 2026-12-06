@@ -1,4 +1,5 @@
 import type { ResumeData } from "@/types/resume";
+import { CertBadge } from "@/components/CertBadge";
 import { createTemplateTheme, getDefaultTemplateAccent } from "@/lib/templateTheme";
 
 interface Props {
@@ -147,7 +148,7 @@ export default function ApexTemplate({ data, accentColor }: Props) {
           <SectionRule title="Certifications" theme={theme} />
           {certifications.map((c) => (
             <div key={c.id} className="mb-2 space-y-0.5">
-              <div className="font-semibold text-gray-800">{c.name}</div>
+              <div className="font-semibold text-gray-800"><CertBadge src={c.badgeUrl} />{c.name}</div>
               <div className="text-gray-400 text-xs">{c.issuer}</div>
               {!c.neverExpires && c.validTo && (
                 <div className="text-gray-400 text-xs">{c.validTo}</div>

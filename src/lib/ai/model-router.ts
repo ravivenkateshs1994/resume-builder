@@ -22,11 +22,11 @@ import { z } from "zod";
 
 /** All supported model IDs routed through OpenRouter. */
 export const MODEL_IDS = [
-  "qwen/qwen3-235b-a22b-2507",
-  "qwen/qwen3-32b",
-  "deepseek/deepseek-r1",
-  "deepseek/deepseek-chat",
-  "meta-llama/llama-4-maverick",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "openrouter/free",
 ] as const;
 
 export type ModelId = (typeof MODEL_IDS)[number];
@@ -150,47 +150,47 @@ interface RateLimitState {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const MODEL_SPECS: Readonly<Record<ModelId, ModelSpec>> = {
-  "qwen/qwen3-235b-a22b-2507": {
-    id: "qwen/qwen3-235b-a22b-2507",
-    label: "Qwen3 235B A22B",
-    contextTokens: 32768,
+  "nvidia/nemotron-3.5-super-vl:free": {
+    id: "nvidia/nemotron-3.5-super-vl:free",
+    label: "Nemotron 3.5 Super VL (free)",
+    contextTokens: 1000000,
     capabilities: new Set(["json_mode", "vision", "streaming", "long_context"]),
     requestsPerMinute: 20,
     requestsPerDay: 1000,
     emitsReasoningTokens: false,
   },
-  "qwen/qwen3-32b": {
-    id: "qwen/qwen3-32b",
-    label: "Qwen3 32B",
-    contextTokens: 32768,
-    capabilities: new Set(["json_mode", "streaming"]),
-    requestsPerMinute: 30,
-    requestsPerDay: 2000,
+  "google/gemma-4-31b-it:free": {
+    id: "google/gemma-4-31b-it:free",
+    label: "Gemma 4 31B (free)",
+    contextTokens: 262144,
+    capabilities: new Set(["json_mode", "vision", "streaming", "long_context"]),
+    requestsPerMinute: 20,
+    requestsPerDay: 1000,
     emitsReasoningTokens: false,
   },
-  "deepseek/deepseek-r1": {
-    id: "deepseek/deepseek-r1",
-    label: "DeepSeek R1",
-    contextTokens: 65536,
+  "nvidia/nemotron-3-ultra-550b-a55b:free": {
+    id: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    label: "Nemotron 3 Ultra 550B (free)",
+    contextTokens: 262144,
     capabilities: new Set(["reasoning", "streaming", "long_context"]),
-    requestsPerMinute: 15,
-    requestsPerDay: 500,
+    requestsPerMinute: 20,
+    requestsPerDay: 1000,
     emitsReasoningTokens: true,
   },
-  "deepseek/deepseek-chat": {
-    id: "deepseek/deepseek-chat",
-    label: "DeepSeek Chat V3",
-    contextTokens: 65536,
-    capabilities: new Set(["json_mode", "streaming", "long_context"]),
-    requestsPerMinute: 30,
-    requestsPerDay: 2000,
-    emitsReasoningTokens: false,
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
+    id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    label: "Nemotron 3 Nano Omni (free)",
+    contextTokens: 262144,
+    capabilities: new Set(["reasoning", "json_mode", "vision", "streaming", "long_context"]),
+    requestsPerMinute: 20,
+    requestsPerDay: 1000,
+    emitsReasoningTokens: true,
   },
-  "meta-llama/llama-4-maverick": {
-    id: "meta-llama/llama-4-maverick",
-    label: "Llama 4 Maverick",
+  "openrouter/free": {
+    id: "openrouter/free",
+    label: "OpenRouter Free Router",
     contextTokens: 131072,
-    capabilities: new Set(["vision", "streaming", "long_context"]),
+    capabilities: new Set(["json_mode", "vision", "streaming", "long_context"]),
     requestsPerMinute: 20,
     requestsPerDay: 1000,
     emitsReasoningTokens: false,
@@ -208,9 +208,9 @@ const MODEL_SPECS: Readonly<Record<ModelId, ModelSpec>> = {
 const TASK_ROUTES: Readonly<Record<TaskName, TaskRouteConfig>> = {
   resumeParser: {
     chain: [
-      "qwen/qwen3-235b-a22b-2507",
-      "qwen/qwen3-32b",
-      "meta-llama/llama-4-maverick",
+      "nvidia/nemotron-3.5-super-vl:free",
+      "google/gemma-4-31b-it:free",
+      "openrouter/free",
     ],
     temperature: 0,
     maxOutputTokens: 4096,
@@ -218,9 +218,9 @@ const TASK_ROUTES: Readonly<Record<TaskName, TaskRouteConfig>> = {
   },
   skillExtraction: {
     chain: [
-      "qwen/qwen3-235b-a22b-2507",
-      "qwen/qwen3-32b",
-      "deepseek/deepseek-chat",
+      "nvidia/nemotron-3.5-super-vl:free",
+      "google/gemma-4-31b-it:free",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
     ],
     temperature: 0,
     maxOutputTokens: 2048,
@@ -228,9 +228,9 @@ const TASK_ROUTES: Readonly<Record<TaskName, TaskRouteConfig>> = {
   },
   atsAnalysis: {
     chain: [
-      "deepseek/deepseek-r1",
-      "deepseek/deepseek-chat",
-      "qwen/qwen3-32b",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "google/gemma-4-31b-it:free",
     ],
     temperature: 0.2,
     maxOutputTokens: 3000,
@@ -238,9 +238,9 @@ const TASK_ROUTES: Readonly<Record<TaskName, TaskRouteConfig>> = {
   },
   gapAnalysis: {
     chain: [
-      "deepseek/deepseek-r1",
-      "deepseek/deepseek-chat",
-      "qwen/qwen3-32b",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "google/gemma-4-31b-it:free",
     ],
     temperature: 0.3,
     maxOutputTokens: 4096,
@@ -248,9 +248,9 @@ const TASK_ROUTES: Readonly<Record<TaskName, TaskRouteConfig>> = {
   },
   roadmapGeneration: {
     chain: [
-      "deepseek/deepseek-r1",
-      "deepseek/deepseek-chat",
-      "qwen/qwen3-32b",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "google/gemma-4-31b-it:free",
     ],
     temperature: 0.4,
     maxOutputTokens: 6000,
@@ -258,9 +258,9 @@ const TASK_ROUTES: Readonly<Record<TaskName, TaskRouteConfig>> = {
   },
   careerCoach: {
     chain: [
-      "deepseek/deepseek-r1",
-      "qwen/qwen3-32b",
-      "meta-llama/llama-4-maverick",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "google/gemma-4-31b-it:free",
+      "openrouter/free",
     ],
     temperature: 0.7,
     maxOutputTokens: 2048,
@@ -321,7 +321,7 @@ function readGlobalFallback(): ModelId {
   if (value && (MODEL_IDS as ReadonlyArray<string>).includes(value)) {
     return value as ModelId;
   }
-  return "meta-llama/llama-4-maverick";
+  return "openrouter/free";
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -543,7 +543,7 @@ function sanitizeOutput(raw: string, stripReasoning: boolean): string {
   let text = raw;
 
   if (stripReasoning) {
-    // Remove <think>…</think> blocks emitted by DeepSeek-R1 and Qwen3-Thinking.
+    // Remove <think>…</think> blocks emitted by Nemotron 3 Ultra and Qwen3-Thinking.
     text = text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
   }
 

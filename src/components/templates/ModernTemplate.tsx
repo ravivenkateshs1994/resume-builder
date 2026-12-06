@@ -1,4 +1,5 @@
 import type { ResumeData } from "@/types/resume";
+import { CertBadge } from "@/components/CertBadge";
 import { createTemplateTheme, getDefaultTemplateAccent } from "@/lib/templateTheme";
 
 interface Props {
@@ -143,7 +144,7 @@ export default function ModernTemplate({ data, accentColor }: Props) {
           <Section title="Certifications" theme={theme}>
             {certifications.map((c) => (
                 <div key={c.id} className="space-y-0.5 text-sm mb-1.5">
-                  <div className="font-medium text-gray-800">{c.name}</div>
+                  <div className="font-medium text-gray-800"><CertBadge src={c.badgeUrl} />{c.name}</div>
                   <div className="text-gray-400 text-xs">{c.issuer}</div>
                   {!c.neverExpires && c.validTo && (
                     <div className="text-gray-400 text-[10px]">{c.validTo}</div>

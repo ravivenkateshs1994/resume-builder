@@ -15,7 +15,7 @@ export default function RecommendationTooltip({ id, reason, className = "" }: Re
         type="button"
         aria-label="Why this template is recommended"
         aria-describedby={id}
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-violet-200/70 bg-white/85 text-[11px] font-semibold text-violet-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 md:h-5 md:w-5 md:min-h-0 md:min-w-0 dark:border-violet-400/40 dark:bg-slate-900 dark:text-violet-200"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#cfd7f0] bg-[#eceffa] text-[11px] font-bold text-[#2c3275] shadow-xs transition-colors hover:bg-[#dfe5f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3e3bb8] md:h-5 md:w-5 md:min-h-0 md:min-w-0"
       >
         i
       </button>
@@ -23,7 +23,7 @@ export default function RecommendationTooltip({ id, reason, className = "" }: Re
       <div
         id={id}
         role="tooltip"
-        className="pointer-events-none absolute right-0 top-[calc(100%+8px)] z-20 w-60 rounded-xl border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-700 opacity-0 shadow-xl transition-opacity duration-200 group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+        className="pointer-events-none absolute right-0 top-[calc(100%+8px)] z-20 w-60 rounded-xl border border-[#dedad0] bg-white p-3 text-xs leading-relaxed text-[#414b5c] opacity-0 shadow-lg transition-opacity duration-200 group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100"
       >
         {reason}
       </div>

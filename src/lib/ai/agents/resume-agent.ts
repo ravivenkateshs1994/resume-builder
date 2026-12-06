@@ -18,7 +18,7 @@ export const resumeAgent: Agent<ResumeParserInput, ResumeAgentOutput> = {
   name: "ResumeAgent",
   task: "resumeParse",
   description:
-    "Parses raw resume text into structured data and extracts categorized skill signals using Qwen3-235B.",
+    "Parses raw resume text into structured data and extracts categorized skill signals using Nemotron 3.5 Super VL.",
 
   async run(
     input: ResumeParserInput

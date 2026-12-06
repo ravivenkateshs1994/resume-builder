@@ -2,7 +2,7 @@
  * RoadmapGeneratorAgent
  *
  * Generates a time-phased career development roadmap from a skill gap analysis
- * using generateObject + DeepSeek R1.
+ * using generateObject + Nemotron 3 Ultra.
  *
  * Server-only. Never import from client components.
  */

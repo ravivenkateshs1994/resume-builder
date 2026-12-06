@@ -41,6 +41,8 @@ export interface Certification {
   validFrom?: string;
   validTo?: string;
   neverExpires?: boolean;
+  /** Optional badge image (small PNG/JPEG data URL) shown next to the certification. */
+  badgeUrl?: string;
 }
 
 export interface ResumeData {

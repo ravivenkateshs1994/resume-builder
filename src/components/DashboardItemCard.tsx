@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { Trash2 } from "lucide-react";
@@ -38,7 +38,7 @@ export default function DashboardItemCard({ title, meta, excerpt, primaryLabel =
         onKeyDown={handleKeyDown}
         aria-pressed={selected ? true : false}
       >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100 text-indigo-600">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#cfd7f0] bg-[#eceffa] text-[#2c3275]">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V6a4 4 0 014-4h0a4 4 0 014 4v1m-12 0h12M3 10h18v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7z" />
           </svg>
@@ -58,7 +58,7 @@ export default function DashboardItemCard({ title, meta, excerpt, primaryLabel =
             }}
             aria-label="Delete"
             title="Delete"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-600 shadow-sm transition hover:border-rose-300 hover:bg-rose-100 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-300/70"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e5cfc2] bg-[#f8efea] text-[#9a2c1d] shadow-sm transition hover:border-[#d9b4a3] hover:bg-[#f2e2d9] hover:text-[#733724] focus:outline-none focus:ring-2 focus:ring-[#c9604d]/50"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             <span className="sr-only">Delete</span>
@@ -78,7 +78,7 @@ export default function DashboardItemCard({ title, meta, excerpt, primaryLabel =
       aria-pressed={compact ? (selected ? true : false) : undefined}
     >
       <div className="flex min-w-0 flex-1 items-center gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100 text-indigo-600">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#cfd7f0] bg-[#eceffa] text-[#2c3275]">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V6a4 4 0 014-4h0a4 4 0 014 4v1m-12 0h12M3 10h18v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7z" />
           </svg>
@@ -116,7 +116,7 @@ export default function DashboardItemCard({ title, meta, excerpt, primaryLabel =
             }}
             aria-label="Delete"
             title="Delete"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-600 shadow-sm transition hover:border-rose-300 hover:bg-rose-100 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-300/70"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e5cfc2] bg-[#f8efea] text-[#9a2c1d] shadow-sm transition hover:border-[#d9b4a3] hover:bg-[#f2e2d9] hover:text-[#733724] focus:outline-none focus:ring-2 focus:ring-[#c9604d]/50"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             <span className="sr-only">Delete</span>

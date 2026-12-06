@@ -1,4 +1,5 @@
 import type { ResumeData } from "@/types/resume";
+import { CertBadge } from "@/components/CertBadge";
 import { createTemplateTheme, getDefaultTemplateAccent } from "@/lib/templateTheme";
 import HeadshotAvatar from "@/components/HeadshotAvatar";
 
@@ -173,7 +174,7 @@ export default function ChronosTemplate({ data, accentColor }: Props) {
               <div className="space-y-2">
                 {certifications.map((c) => (
                   <div key={c.id} className="text-xs space-y-0.5">
-                    <div className="font-semibold text-gray-800">{c.name}</div>
+                    <div className="font-semibold text-gray-800"><CertBadge src={c.badgeUrl} />{c.name}</div>
                     <div className="text-gray-500">{c.issuer}</div>
                     {!c.neverExpires && c.validTo && (
                       <div className="text-gray-400 text-[11px]">{c.validTo}</div>

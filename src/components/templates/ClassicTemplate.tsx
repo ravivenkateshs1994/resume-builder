@@ -1,4 +1,5 @@
 import type { ResumeData } from "@/types/resume";
+import { CertBadge } from "@/components/CertBadge";
 import { createTemplateTheme, getDefaultTemplateAccent } from "@/lib/templateTheme";
 
 interface Props { data: ResumeData; accentColor?: string }
@@ -120,7 +121,7 @@ export default function ClassicTemplate({ data, accentColor }: Props) {
           </h2>
           {certifications.map((c) => (
             <div key={c.id} className="space-y-0.5 text-sm mb-2">
-              <div className="font-medium">{c.name}</div>
+              <div className="font-medium"><CertBadge src={c.badgeUrl} />{c.name}</div>
               <div className="text-gray-500 text-xs">{c.issuer}</div>
               {!c.neverExpires && c.validTo && (
                 <div className="text-gray-400 text-xs">{c.validTo}</div>

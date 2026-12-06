@@ -2,6 +2,7 @@
 
 import React from "react";
 import DashboardItemCard from "@/components/DashboardItemCard";
+import { EmptyDocsArt, NoResultsArt } from "@/components/ui/Illustrations";
 import type { ResumeData } from "@/types/resume";
 
 interface ResumeRow {
@@ -48,15 +49,15 @@ export default function ResumeList({ resumes = [], analyses = [], mode = "resume
   });
 
   return (
-    <div className="crp-card-soft p-5">
+    <div className="rounded-3xl border border-[#dedad0] bg-white p-5 shadow-xs">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-bold tracking-tight text-slate-900">{isAnalysis ? "Saved analysis" : "Saved Resumes"}</h3>
-        <span className="text-xs font-medium text-slate-500">{items.length} total</span>
+        <h3 className="font-editorial text-base font-bold tracking-tight text-[#181d27]">{isAnalysis ? "Saved analysis" : "Saved Resumes"}</h3>
+        <span className="text-xs font-semibold text-[#596377]">{items.length} total</span>
       </div>
 
       {/* Search */}
       <div className="relative mb-4">
-        <svg className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#596377]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="1.6" />
           <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
@@ -65,15 +66,15 @@ export default function ResumeList({ resumes = [], analyses = [], mode = "resume
           onChange={(e) => setQuery(e.target.value)}
           placeholder={isAnalysis ? "Search analysis, job titles..." : "Search resumes, skills…"}
           aria-label={isAnalysis ? "Search analysis" : "Search resumes"}
-          className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-300/60"
+          className="w-full rounded-xl border border-[#cbc7bc] bg-[#faf9f6] py-2 pl-9 pr-3 text-sm text-[#181d27] placeholder:text-[#596377] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3e3bb8]/25"
         />
       </div>
 
       {/* Skeleton loader */}
       {loading && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3" role="status" aria-label="Loading" aria-busy="true">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-14 animate-pulse rounded-2xl bg-slate-100" />
+            <div key={i} className="crp-skeleton h-14 rounded-2xl" />
           ))}
         </div>
       )}
@@ -110,7 +111,8 @@ export default function ResumeList({ resumes = [], analyses = [], mode = "resume
         })}
 
         {filtered.length === 0 && !loading && (
-          <div className="py-10 text-center text-sm text-slate-500">
+          <div className="rounded-2xl border border-dashed border-[#cbc7bc] bg-[#faf9f6] px-4 py-8 text-center text-sm font-medium text-[#596377]">
+            {query ? <NoResultsArt className="mx-auto mb-3 h-28 w-auto" /> : <EmptyDocsArt className="mx-auto mb-3 h-28 w-auto" />}
             {query ? `No results for "${query}"` : isAnalysis ? "No saved analysis yet." : "No saved resumes yet."}
           </div>
         )}

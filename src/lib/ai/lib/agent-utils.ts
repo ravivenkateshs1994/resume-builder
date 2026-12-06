@@ -142,7 +142,7 @@ export function _resetProviderSingleton(): void {
 /**
  * Build an OpenRouter-backed language model for a given model ID.
  * Wraps with `extractReasoningMiddleware` to strip `<think>…</think>` blocks
- * emitted by DeepSeek-R1 and Qwen3 thinking models before Zod validation.
+ * emitted by Nemotron 3 Ultra and Qwen3 thinking models before Zod validation.
  */
 export function buildOpenRouterModel(modelId: ModelId) {
   return wrapLanguageModel({

@@ -25,14 +25,14 @@ function buildEnvMap(): Partial<Record<TaskName, ModelId>> {
 // ── Hardcoded defaults (authoritative per-task models from architecture spec) ──
 
 const DEFAULTS: Record<TaskName, ModelId> = {
-  resumeParse: "qwen/qwen3-235b-a22b-2507",
-  skillExtraction: "qwen/qwen3-235b-a22b-2507",
-  atsAnalysis: "deepseek/deepseek-r1",
-  gapAnalysis: "deepseek/deepseek-r1",
-  roadmapGeneration: "deepseek/deepseek-r1",
-  careerCoach: "deepseek/deepseek-r1",
-  interviewPrep: "qwen/qwen3-32b",
-  fallback: "meta-llama/llama-4-maverick",
+  resumeParse: "nvidia/nemotron-3.5-super-vl:free",
+  skillExtraction: "nvidia/nemotron-3.5-super-vl:free",
+  atsAnalysis: "nvidia/nemotron-3-ultra-550b-a55b:free",
+  gapAnalysis: "nvidia/nemotron-3-ultra-550b-a55b:free",
+  roadmapGeneration: "nvidia/nemotron-3-ultra-550b-a55b:free",
+  careerCoach: "nvidia/nemotron-3-ultra-550b-a55b:free",
+  interviewPrep: "google/gemma-4-31b-it:free",
+  fallback: "openrouter/free",
 };
 
 // ── Public routing API ────────────────────────────────────────────────────────

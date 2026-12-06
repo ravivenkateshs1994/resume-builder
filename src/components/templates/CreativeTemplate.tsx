@@ -1,4 +1,5 @@
 import type { ResumeData } from "@/types/resume";
+import { CertBadge } from "@/components/CertBadge";
 import { createTemplateTheme, getDefaultTemplateAccent } from "@/lib/templateTheme";
 import HeadshotAvatar from "@/components/HeadshotAvatar";
 
@@ -68,7 +69,7 @@ export default function CreativeTemplate({ data, accentColor }: Props) {
             <div className="space-y-2 text-xs" style={{ color: theme.accentSofter }}>
               {certifications.map((c) => (
                 <div key={c.id} className="space-y-0.5">
-                  <p className="font-medium">{c.name}</p>
+                  <p className="font-medium"><CertBadge src={c.badgeUrl} />{c.name}</p>
                   <p style={{ color: theme.accentSofter }}>{c.issuer}</p>
                   {!c.neverExpires && c.validTo && (
                     <p className="text-[10px]" style={{ color: theme.accentSofter }}>

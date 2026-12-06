@@ -1,4 +1,5 @@
 import type { ResumeData } from "@/types/resume";
+import { CertBadge } from "@/components/CertBadge";
 import { createTemplateTheme, getDefaultTemplateAccent } from "@/lib/templateTheme";
 import HeadshotAvatar from "@/components/HeadshotAvatar";
 
@@ -168,7 +169,7 @@ export default function NovaTemplate({ data, accentColor }: Props) {
             <div className="grid gap-3 sm:grid-cols-2">
               {certifications.map((c) => (
                 <div key={c.id} className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4 shadow-sm">
-                  <div className="text-sm font-semibold leading-tight text-gray-800">{c.name}</div>
+                  <div className="text-sm font-semibold leading-tight text-gray-800"><CertBadge src={c.badgeUrl} />{c.name}</div>
                   <div className="mt-1 text-xs text-gray-500">{c.issuer}</div>
                   {!c.neverExpires && c.validTo && (
                     <div className="mt-2 text-[11px] font-medium text-gray-500">{c.validTo}</div>

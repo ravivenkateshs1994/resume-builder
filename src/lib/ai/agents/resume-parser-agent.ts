@@ -1,7 +1,7 @@
 /**
  * ResumeParserAgent
  *
- * Parses raw resume text into structured data using generateObject + Qwen3-235B.
+ * Parses raw resume text into structured data using generateObject + Nemotron 3.5 Super VL.
  * All retry logic, error classification, model building, and logging are handled
  * by the shared `agent-utils` module.
  *
