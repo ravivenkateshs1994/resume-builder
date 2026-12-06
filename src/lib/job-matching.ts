@@ -188,25 +188,33 @@ export function filterJobListingsByQuery(jobs: JobListing[], query?: string): Jo
   });
 }
 
+/**
+ * Scores jobs against the candidate and returns the top `limit`.
+ *
+ * By default this filters by query words and sorts by match score.
+ * With `keepProviderOrder`, the provider's order and full result set are kept, so the list matches the provider's own
+ * search; the match score and reasons are still attached for display.
+ */
 export function rankJobListings(
   candidate: CandidateProfile,
   jobs: JobListing[],
-  options?: { limit?: number; query?: string }
+  options?: { limit?: number; query?: string; keepProviderOrder?: boolean }
 ): RankedJobListing[] {
-  const filtered = filterJobListingsByQuery(jobs, options?.query);
-  const ranked = filtered
-    .map((job) => {
-      const recommendation = buildRecommendation(job, candidate);
-      recommendation.matchReasons = buildReasons(candidate, job, recommendation.matchSignals);
-      return recommendation;
-    })
-    .sort((a, b) => {
-      if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
-      const aFeatured = a.featured ? 1 : 0;
-      const bFeatured = b.featured ? 1 : 0;
-      if (bFeatured !== aFeatured) return bFeatured - aFeatured;
-      return new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime();
-    });
+  const scored = (options?.keepProviderOrder ? jobs : filterJobListingsByQuery(jobs, options?.query)).map((job) => {
+    const recommendation = buildRecommendation(job, candidate);
+    recommendation.matchReasons = buildReasons(candidate, job, recommendation.matchSignals);
+    return recommendation;
+  });
+
+  if (options?.keepProviderOrder) return scored.slice(0, options?.limit ?? 8);
+
+  const ranked = scored.sort((a, b) => {
+    if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+    const aFeatured = a.featured ? 1 : 0;
+    const bFeatured = b.featured ? 1 : 0;
+    if (bFeatured !== aFeatured) return bFeatured - aFeatured;
+    return new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime();
+  });
 
   return ranked.slice(0, options?.limit ?? 8);
 }

@@ -60,9 +60,11 @@ export async function POST(req: Request) {
       careerStage: body.careerStage,
       limit: Math.max(1, Math.min(body.limit ?? 8, 20)),
     });
+    // Keep Jooble's order and result set so the list matches a Jooble website search.
     const recommendations = rankJobListings(candidate, jobs, {
       query: body.query,
       limit: Math.max(1, Math.min(body.limit ?? 8, 20)),
+      keepProviderOrder: true,
     });
 
     return NextResponse.json({

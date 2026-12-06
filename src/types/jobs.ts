@@ -14,7 +14,7 @@ export type JobExperienceLevel = "entry" | "junior" | "mid" | "senior" | "lead" 
 
 export interface JobListing {
   id: string;
-  source: "seed" | "manual" | "api" | "adzuna" | "muse";
+  source: "seed" | "manual" | "api" | "jooble" | "muse";
   externalId?: string;
   title: string;
   company: string;
