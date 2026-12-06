@@ -62,6 +62,8 @@ async function resolveManagedExecutablePath(
 async function launchBundledChromium(extraArgs: string[]) {
   const { default: chromium } = await import("@sparticuz/chromium");
   const { default: puppeteerCore } = await import("puppeteer-core");
+  // PDF output needs no GPU. Skipping graphics avoids unpacking the swiftshader files on every cold start.
+  chromium.setGraphicsMode = false;
   const executablePath = await chromium.executablePath();
 
   return puppeteerCore.launch({
@@ -71,7 +73,7 @@ async function launchBundledChromium(extraArgs: string[]) {
   });
 }
 
-export async function launchPdfBrowser() {
+async function launchPdfBrowserUncached() {
   ensurePuppeteerCacheDir();
   const { default: puppeteer } = await import("puppeteer");
 
@@ -125,4 +127,38 @@ export async function launchPdfBrowser() {
     }
     throw error;
   }
+}
+
+// One browser is reused across PDF requests. Launching Chromium is the slowest part of an export,
+// so later exports only pay for a new page. The browser closes after a quiet period to free memory.
+const IDLE_CLOSE_MS = 10 * 60 * 1000;
+let sharedBrowser: Promise<Awaited<ReturnType<typeof launchPdfBrowserUncached>>> | null = null;
+let idleTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleIdleClose() {
+  if (idleTimer) clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    const current = sharedBrowser;
+    sharedBrowser = null;
+    current?.then((browser) => browser.close()).catch(() => {});
+  }, IDLE_CLOSE_MS);
+  idleTimer.unref?.();
+}
+
+export function getPdfBrowser() {
+  if (!sharedBrowser) {
+    sharedBrowser = launchPdfBrowserUncached()
+      .then((browser) => {
+        browser.on("disconnected", () => {
+          sharedBrowser = null;
+        });
+        return browser;
+      })
+      .catch((error) => {
+        sharedBrowser = null;
+        throw error;
+      });
+  }
+  scheduleIdleClose();
+  return sharedBrowser;
 }

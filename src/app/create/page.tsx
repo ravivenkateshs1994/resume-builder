@@ -1569,8 +1569,13 @@ function CreatePageContent() {
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
         <section className="grid gap-6 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start">
           {/* Persistent Left Studio Spine */}
-          <aside className="space-y-4 lg:sticky lg:top-24 lg:z-10 lg:self-start">
-            <div className="rounded-3xl border border-[#dedad0] bg-white p-5 shadow-xs">
+          {/*
+            Tablet and below: this wrapper dissolves (`contents`) so the step navigator sits above the editor
+            and the status/suggestion cards drop below it. From xl up it is a real sticky side column, capped
+            to the viewport and scrolling on its own so it can never cover the editor.
+          */}
+          <aside className="contents xl:sticky xl:top-24 xl:z-10 xl:block xl:max-h-[calc(100dvh-7rem)] xl:space-y-4 xl:self-start xl:overflow-y-auto xl:overscroll-contain xl:pr-1">
+            <div className="order-1 rounded-3xl border border-[#dedad0] bg-white p-5 shadow-xs">
               <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#596377]">Step navigator</p>
               <div className="hidden xl:block">
                 <StepIndicator variant="vertical" />
@@ -1580,7 +1585,7 @@ function CreatePageContent() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-[#cfd7f0] bg-[#eceffa] p-5">
+            <div className="order-3 rounded-3xl border border-[#cfd7f0] bg-[#eceffa] p-5 xl:order-none">
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2c3275]">Workspace status</p>
               <div className="mt-2.5">
                 <DraftStatus />
@@ -1609,7 +1614,7 @@ function CreatePageContent() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-[#c4dce9] bg-[#e9f3f8] p-5">
+            <div className="order-3 rounded-3xl border border-[#c4dce9] bg-[#e9f3f8] p-5 xl:order-none">
               <div className="flex items-center gap-2 text-sm font-bold text-[#1a4f66]">
                 <Wand2 className="h-4 w-4" />
                 AI suggestions
@@ -1625,7 +1630,7 @@ function CreatePageContent() {
           </aside>
 
           {/* Right Paper Editor Sheet */}
-          <ScrollReveal delayMs={100}>
+          <ScrollReveal delayMs={100} className="order-2 min-w-0 xl:order-none">
             <section className="min-w-0 space-y-4">
               {showPrefillBanner && (
                 <div className="relative rounded-2xl border border-[#c3ddd0] bg-[#e8f3ee] p-4 text-sm">

@@ -41,19 +41,33 @@ export async function POST(req: NextRequest) {
     const port = process.env.PORT ?? "3000";
     const baseUrl = process.env.PUPPETEER_BASE_URL ?? `http://localhost:${port}`;
 
-    const { launchPdfBrowser } = await import("@/lib/puppeteer");
-    const browser = await launchPdfBrowser();
+    const { getPdfBrowser } = await import("@/lib/puppeteer");
+    const browser = await getPdfBrowser();
     const page = await browser.newPage();
 
     try {
       await page.setViewport({ width: 794, height: 1123 });
+      // The resume markup is server-rendered, so DOM content is enough. We then wait for
+      // the resume shell, fonts and images instead of waiting for the network to go quiet.
       await page.goto(`${baseUrl}/print/resume/${sessionId}`, {
-        waitUntil: "networkidle0",
+        waitUntil: "domcontentloaded",
         timeout: 30_000,
       });
-
-      // Allow React hydration and fonts to settle
-      await new Promise((r) => setTimeout(r, 800));
+      await page.waitForSelector(".resume-print-shell", { timeout: 15_000 });
+      await page.evaluate(async () => {
+        await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+        await document.fonts.ready;
+        await Promise.all(
+          Array.from(document.images).map((img) =>
+            img.complete
+              ? null
+              : new Promise((resolve) => {
+                  img.onload = resolve;
+                  img.onerror = resolve;
+                })
+          )
+        );
+      });
 
       const pdf = await page.pdf({
         format: "A4",
@@ -72,7 +86,8 @@ export async function POST(req: NextRequest) {
         },
       });
     } finally {
-      await browser.close();
+      // Close only the page: the browser is shared with later requests.
+      await page.close().catch(() => {});
       if (sessionId) deleteExportSession(sessionId);
     }
   } catch (error) {
