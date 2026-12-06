@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -100,7 +100,7 @@ function SiteHeaderImpl() {
         {/* Reading-progress line along the docked bottom edge */}
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden rounded-b-[26px] transition-opacity duration-300 ${
+          className={`pointer-events-none absolute inset-x-[26px] bottom-0 h-[2px] overflow-hidden rounded-full transition-opacity duration-300 ${
             scrolled ? "opacity-100" : "opacity-0"
           }`}
         >
