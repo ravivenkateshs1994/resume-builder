@@ -1,11 +1,11 @@
 // ── Model ID Catalogue ────────────────────────────────────────────────────────
 
 export const MODEL_IDS = [
-  "qwen/qwen3-235b-a22b-2507",
-  "qwen/qwen3-32b",
-  "deepseek/deepseek-chat",
-  "deepseek/deepseek-r1",
-  "meta-llama/llama-4-maverick",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "openrouter/free",
 ] as const;
 
 export type ModelId = (typeof MODEL_IDS)[number];

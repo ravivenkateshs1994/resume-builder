@@ -45,7 +45,7 @@ function serializeCurrentProfile(skills: SkillExtractionOutput): string {
 
 /**
  * Generates a phased career learning roadmap based on gap analysis results.
- * Uses DeepSeek-R1 for strategic planning depth.
+ * Uses Nemotron 3 Ultra for strategic planning depth.
  */
 export async function generateRoadmap(
   input: RoadmapGeneratorInput

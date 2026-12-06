@@ -22,7 +22,7 @@ function errorEntry(node: string, message: string): PipelineError {
 // ── Node: parseResume ─────────────────────────────────────────────────────────
 
 /**
- * Parses raw resume text into structured data using Qwen3-235B via generateObject.
+ * Parses raw resume text into structured data using Nemotron 3.5 Super VL via generateObject.
  * Uses ResumeParserAgent with 3-attempt retry and exponential backoff.
  *
  * Reads:  state.rawResumeText

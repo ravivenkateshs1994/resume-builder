@@ -123,6 +123,11 @@ function safeImageSource(value?: string): string | undefined {
   return value.startsWith("data:image/") ? value : undefined;
 }
 
+const certBadgeStyles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center" },
+  image: { width: 14, height: 14, marginRight: 5, objectFit: "contain" },
+});
+
 function contactLine(parts: Array<string | undefined | null>): string {
   return dedupePreserveOrder(parts.filter((part): part is string => typeof part === "string" && part.length > 0)).join(" • ");
 }
@@ -153,6 +158,7 @@ type NormalizedCertification = {
   name: string;
   issuer: string;
   date: string;
+  badgeUrl?: string;
 };
 
 interface SlatePdfDocumentProps {
@@ -274,7 +280,13 @@ function SlatePdfDocument({
               <Text style={slateStyles.sidebarHeading}>Certifications</Text>
               {certifications.map((certification) => (
                 <View key={certification.id} style={slateStyles.sidebarEntry}>
-                  <Text style={slateStyles.sidebarEntryTitle}>{certification.name}</Text>
+                  <View style={certBadgeStyles.row}>
+                    {safeImageSource(certification.badgeUrl) ? (
+                      // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image does not support alt text
+                      <Image src={safeImageSource(certification.badgeUrl) as string} style={certBadgeStyles.image} />
+                    ) : null}
+                    <Text style={[slateStyles.sidebarEntryTitle, { flex: 1 }]}>{certification.name}</Text>
+                  </View>
                   <Text style={slateStyles.sidebarEntryMeta}>{certification.issuer}</Text>
                   {certification.date ? <Text style={slateStyles.sidebarEntryPeriod}>{certification.date}</Text> : null}
                 </View>
@@ -560,7 +572,13 @@ export function ResumePdfDocument({ resumeData, selectedTemplate, accentColor, v
               const meta = [certification.issuer, certification.date].filter(Boolean).join(" • ");
               return (
                 <View key={certification.id} style={styles.entry}>
-                  <Text style={styles.entryTitle}>{certification.name}</Text>
+                  <View style={certBadgeStyles.row}>
+                    {safeImageSource(certification.badgeUrl) ? (
+                      // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image does not support alt text
+                      <Image src={safeImageSource(certification.badgeUrl) as string} style={certBadgeStyles.image} />
+                    ) : null}
+                    <Text style={[styles.entryTitle, { flex: 1 }]}>{certification.name}</Text>
+                  </View>
                   {meta ? <Text style={styles.entryMeta}>{meta}</Text> : null}
                 </View>
               );

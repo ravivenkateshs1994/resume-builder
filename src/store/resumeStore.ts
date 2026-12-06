@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import type {
   ResumeData,
   FormStep,
@@ -82,7 +83,72 @@ interface ResumeStore {
   setCareerStage: (stage: CareerStage) => void;
 }
 
-export const useResumeStore = create<ResumeStore>()((set, get) => ({
+/** localStorage key for the in-progress builder draft. */
+export const DRAFT_STORAGE_KEY = "crp-resume-draft-v1";
+
+/**
+ * Storage wrapper that never throws (private mode, quota exceeded, SSR) and records when the
+ * draft was last written, so the UI can report "Saved on this device" truthfully.
+ */
+let lastDraftWriteAt: number | null = null;
+const draftListeners = new Set<() => void>();
+
+export function getLastDraftWriteAt(): number | null {
+  return lastDraftWriteAt;
+}
+
+export function subscribeDraftWrites(listener: () => void): () => void {
+  draftListeners.add(listener);
+  return () => {
+    draftListeners.delete(listener);
+  };
+}
+
+const safeDraftStorage: StateStorage = {
+  getItem: (name) => {
+    try {
+      return typeof window === "undefined" ? null : window.localStorage.getItem(name);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (name, value) => {
+    try {
+      window.localStorage.setItem(name, value);
+      lastDraftWriteAt = Date.now();
+      draftListeners.forEach((fn) => fn());
+    } catch {
+      // Quota or privacy mode: the draft simply stays in memory for this session.
+    }
+  },
+  removeItem: (name) => {
+    try {
+      window.localStorage.removeItem(name);
+    } catch {
+      // ignore
+    }
+  },
+};
+
+/** True when a draft holds anything the user actually typed or chose. */
+export function draftHasContent(data: ResumeData): boolean {
+  const p = data.personalInfo;
+  return Boolean(
+    p.fullName?.trim() ||
+      p.email?.trim() ||
+      p.phone?.trim() ||
+      p.jobTitle?.trim() ||
+      data.summary?.trim() ||
+      data.workExperience.length ||
+      data.education.length ||
+      data.skills.length ||
+      data.certifications.length
+  );
+}
+
+export const useResumeStore = create<ResumeStore>()(
+  persist(
+    (set, get) => ({
       currentStep: "personal",
       resumeData: defaultResume,
       selectedTemplate: "modern",
@@ -218,7 +284,23 @@ export const useResumeStore = create<ResumeStore>()((set, get) => ({
       removeCertification: (id) => set((s) => ({ resumeData: { ...s.resumeData, certifications: s.resumeData.certifications.filter((c) => c.id !== id) } })),
 
       reset: () => set({ currentStep: "personal", resumeData: defaultResume, selectedTemplate: "modern", templateAccentColor: getDefaultTemplateAccent("modern"), isGenerating: false }),
-    })
+    }),
+    {
+      name: DRAFT_STORAGE_KEY,
+      version: 1,
+      storage: createJSONStorage(() => safeDraftStorage),
+      // Only the draft itself is saved; transient flags, uploads and history stay in memory.
+      partialize: (state) => ({
+        currentStep: state.currentStep,
+        resumeData: state.resumeData,
+        selectedTemplate: state.selectedTemplate,
+        templateAccentColor: state.templateAccentColor,
+        careerStage: state.careerStage,
+      }),
+      // Rehydrated from <DraftHydrator /> after mount so server and client markup agree.
+      skipHydration: true,
+    }
+  )
 );
 
 export default useResumeStore;

@@ -1,4 +1,5 @@
 import type { ResumeData } from "@/types/resume";
+import { CertBadge } from "@/components/CertBadge";
 import { createTemplateTheme, getDefaultTemplateAccent } from "@/lib/templateTheme";
 
 interface Props {
@@ -140,7 +141,7 @@ export default function PinnacleTemplate({ data, accentColor }: Props) {
               className="mb-1.5 last:mb-0 flex justify-between items-baseline gap-4 flex-wrap"
             >
               <div>
-                <span className="font-semibold text-gray-900">{c.name}</span>
+                <span className="font-semibold text-gray-900"><CertBadge src={c.badgeUrl} />{c.name}</span>
                 {c.issuer && (
                   <span className="ml-2 italic text-gray-500">{c.issuer}</span>
                 )}

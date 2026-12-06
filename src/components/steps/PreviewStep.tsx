@@ -188,16 +188,16 @@ export default function PreviewStep() {
 
   return (
     <div className="flex min-h-0 max-w-full flex-col gap-6 overflow-x-hidden">
-      <div>
-        <h2 className="mb-1 text-[22px] font-bold text-slate-100 md:text-[30px]">Preview & Export</h2>
-        <p className="mb-0 break-words text-sm text-slate-300 md:text-base">
+      <div className="border-b border-[#e2dfd7] pb-4">
+        <h2 className="font-editorial mb-1 text-[24px] font-bold text-[#181d27] md:text-[30px]">Preview & Export</h2>
+        <p className="mb-0 break-words text-sm text-[#414b5c] md:text-base">
           Choose your template and accent color, then export your resume.
         </p>
       </div>
 
       {/* Template + Color selection */}
-      <div className="rounded-2xl border border-white/10 bg-white/3 p-5">
-        <p className="mb-3 text-sm font-semibold text-slate-200">Template</p>
+      <div className="rounded-2xl border border-[#dedad0] bg-[#faf9f6] p-5">
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-[#596377]">Template</p>
         <div className="flex flex-wrap gap-2">
           {TEMPLATE_CATALOG.map((t) => (
             <button
@@ -205,10 +205,10 @@ export default function PreviewStep() {
               type="button"
               onClick={() => setSelectedTemplate(t.id)}
               className={[
-                "rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors",
+                "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
                 selectedTemplate === t.id
-                  ? "border-cyan-400/50 bg-cyan-500/15 text-cyan-100 shadow-sm"
-                  : "border-white/10 bg-slate-900/60 text-slate-300 hover:border-cyan-400/30 hover:bg-cyan-500/8",
+                  ? "border-[#181d27] bg-[#181d27] text-white shadow-xs"
+                  : "border-[#dedad0] bg-white text-[#414b5c] hover:border-[#181d27] hover:text-[#181d27]",
               ].join(" ")}
             >
               {t.name}
@@ -216,17 +216,17 @@ export default function PreviewStep() {
           ))}
         </div>
 
-        <div className="mt-5 border-t border-white/10 pt-4">
-          <p className="mb-2.5 text-sm font-semibold text-slate-200">Accent Color</p>
+        <div className="mt-5 border-t border-[#e2dfd7] pt-4">
+          <p className="mb-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#596377]">Accent Color</p>
           <AccentColorPicker templateId={selectedTemplate} />
         </div>
       </div>
 
       {/* Resume Preview */}
-      <div className="max-w-full overflow-hidden rounded-2xl border border-white/10 shadow-sm">
-        <div className="flex items-center justify-between border-b border-white/10 bg-slate-950/50 px-4 py-2 text-xs text-slate-300">
+      <div className="max-w-full overflow-hidden rounded-2xl border border-[#dedad0] bg-[#f2f0ea] shadow-xs">
+        <div className="flex items-center justify-between border-b border-[#dedad0] bg-[#eceffa] px-4 py-2.5 text-xs font-semibold text-[#2c3275]">
           <span>Resume Preview</span>
-          <span className="capitalize text-slate-400">{selectedTemplate} template</span>
+          <span className="capitalize text-[#414b5c]">{selectedTemplate} template</span>
         </div>
         <div
           ref={previewRef}
@@ -238,16 +238,16 @@ export default function PreviewStep() {
       </div>
 
       {/* Gap Analyzer CTA */}
-      <div className="app-panel flex flex-col items-start justify-between gap-4 rounded-xl border border-blue-100 p-4 md:flex-row md:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#c4dce9] bg-[#e9f3f8] p-5 md:flex-row md:items-center">
         <div>
-          <p className="text-sm font-semibold text-slate-800">Analyze skill gaps for a specific role</p>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="text-sm font-bold text-[#181d27]">Analyze skill gaps for a specific role</p>
+          <p className="mt-0.5 text-xs text-[#414b5c]">
             Compare your resume against any job description and get personalized learning resources.
           </p>
         </div>
         <Link
           href="/gap-analysis/analysis"
-          className="min-h-[44px] w-full rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-blue-700 md:w-auto"
+          className="crp-btn-primary min-h-[44px] w-full px-5 py-2.5 text-center text-sm md:w-auto"
         >
           Open Gap Analyzer
         </Link>
@@ -259,7 +259,7 @@ export default function PreviewStep() {
           type="button"
           onClick={exportPdf}
           disabled={exportingPdf}
-          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50 md:w-auto"
+          className="crp-btn-primary flex min-h-[44px] w-full items-center justify-center gap-2 px-5 py-2.5 text-sm disabled:opacity-50 md:w-auto"
         >
           {exportingPdf ? "Preparing PDF..." : "Download PDF"}
         </button>
@@ -267,7 +267,7 @@ export default function PreviewStep() {
           type="button"
           onClick={exportDocx}
           disabled={exportingDocx}
-          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50 md:w-auto"
+          className="crp-btn-secondary flex min-h-[44px] w-full items-center justify-center gap-2 px-5 py-2.5 text-sm disabled:opacity-50 md:w-auto"
         >
           {exportingDocx ? "Preparing DOCX..." : "Download DOCX"}
         </button>
@@ -275,30 +275,30 @@ export default function PreviewStep() {
           type="button"
           onClick={saveResumeToCloud}
           disabled={cloudSaving}
-          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50 md:w-auto"
+          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#cfd7f0] bg-[#eceffa] px-5 py-2.5 text-sm font-semibold text-[#2c3275] transition-colors hover:bg-[#dfe5f7] disabled:opacity-50 md:w-auto"
         >
           {cloudSaving ? "Saving..." : "Save Resume to Cloud"}
         </button>
       </div>
 
       {/* Save / export status messages — announced by screen readers */}
-      <div aria-live="polite" aria-atomic="true" className="space-y-1 mt-2">
+      <div aria-live="polite" aria-atomic="true" className="mt-2 space-y-1">
         {cloudSaveMessage && (
-          <p role="status" className="text-xs text-slate-500">{cloudSaveMessage}</p>
+          <p role="status" className="text-xs text-[#414b5c]">{cloudSaveMessage}</p>
         )}
         {docxError && (
-          <p role="alert" className="text-xs text-red-600">{docxError}</p>
+          <p role="alert" className="text-xs text-[#b42318]">{docxError}</p>
         )}
         {pdfError && (
-          <p role="alert" className="text-xs text-red-600">{pdfError}</p>
+          <p role="alert" className="text-xs text-[#b42318]">{pdfError}</p>
         )}
       </div>
 
-      <div className="mt-2 flex justify-start">
+      <div className="crp-step-actions mt-2 flex justify-start border-t border-[#e2dfd7] pt-4">
         <button
           type="button"
           onClick={prevStep}
-          className="min-h-[44px] w-full rounded-lg border border-slate-200 px-5 py-2.5 font-medium text-slate-600 transition-colors hover:bg-slate-50 md:w-auto"
+          className="crp-btn-secondary min-h-[44px] w-full px-5 py-2.5 text-sm md:w-auto"
         >
           Back
         </button>

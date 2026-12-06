@@ -649,20 +649,38 @@ function makeEducationSection(education: ResumeData["education"], theme: Theme, 
   return blocks;
 }
 
+function certificationBadgeRun(badgeUrl?: string): ImageRun | null {
+  const match = typeof badgeUrl === "string" ? badgeUrl.match(/^data:(image\/(?:png|jpeg|jpg));base64,(.+)$/) : null;
+  if (!match) return null;
+  return new ImageRun({
+    type: match[1] === "image/png" ? "png" : "jpg",
+    data: Buffer.from(match[2], "base64"),
+    transformation: { width: 16, height: 16 },
+  });
+}
+
 function makeCertificationsSection(certifications: ResumeData["certifications"], theme: Theme, options: any = {}): DocxBlock[] {
   if (!certifications.length) return [];
   const title = options.title === undefined ? "Certifications" : options.title;
   const blocks: DocxBlock[] = [...(title === "" ? [] : [sectionHeading(title, theme, options.heading ?? {})])];
 
   for (const c of certifications) {
+    const badge = certificationBadgeRun(c.badgeUrl);
     blocks.push(
-      lineParagraph(c.name, {
-        font: options.font ?? STANDARD_FONT,
-        size: options.titleSize ?? 17,
-        color: options.titleColor ?? "111827",
-        bold: true,
-        spacing: { after: 10 },
-      })
+      badge
+        ? p([badge, rt(" "), rt(c.name, {
+            font: options.font ?? STANDARD_FONT,
+            size: options.titleSize ?? 17,
+            color: options.titleColor ?? "111827",
+            bold: true,
+          })], { alignment: AlignmentType.LEFT, spacing: { after: 10 } })
+        : lineParagraph(c.name, {
+            font: options.font ?? STANDARD_FONT,
+            size: options.titleSize ?? 17,
+            color: options.titleColor ?? "111827",
+            bold: true,
+            spacing: { after: 10 },
+          })
     );
     blocks.push(
       lineParagraph(c.issuer, {

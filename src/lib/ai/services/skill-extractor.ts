@@ -15,7 +15,7 @@ import {
 // ── Resume Skills ─────────────────────────────────────────────────────────────
 
 /**
- * Extracts categorized skills from resume text using Qwen3-235B.
+ * Extracts categorized skills from resume text using Nemotron 3.5 Super VL.
  */
 export async function extractResumeSkills(
   resumeText: string

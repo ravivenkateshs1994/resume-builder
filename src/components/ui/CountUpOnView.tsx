@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 type CountUpOnViewProps = {
   end: number;
@@ -9,6 +9,7 @@ type CountUpOnViewProps = {
   prefix?: string;
   suffix?: string;
   className?: string;
+  style?: CSSProperties;
 };
 
 export function CountUpOnView({
@@ -18,6 +19,7 @@ export function CountUpOnView({
   prefix = "",
   suffix = "",
   className = "",
+  style,
 }: CountUpOnViewProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const [value, setValue] = useState(0);
@@ -62,7 +64,7 @@ export function CountUpOnView({
   }, [durationMs, end]);
 
   return (
-    <span ref={ref} className={className}>
+    <span ref={ref} className={className} style={style}>
       {prefix}
       {value.toFixed(decimals)}
       {suffix}

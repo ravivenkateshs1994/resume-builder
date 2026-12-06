@@ -2,7 +2,7 @@
  * GapAnalysisAgent
  *
  * Performs deep skill gap analysis between a candidate's current skill profile
- * and a target role using generateObject + DeepSeek R1.
+ * and a target role using generateObject + Nemotron 3 Ultra.
  *
  * Bug fixed in this version: runAsNode now correctly prefers state.normalizedSkills
  * (the canonicalized post-normalization output) over state.enrichedSkills and

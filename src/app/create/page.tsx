@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { LayoutTemplate, Wand2 } from "lucide-react";
-import { useResumeStore } from "@/store/resumeStore";
+import { draftHasContent, useResumeStore } from "@/store/resumeStore";
 import { useSearchParams } from "next/navigation";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import StepIndicator from "@/components/StepIndicator";
@@ -11,6 +11,15 @@ import AccentColorPicker from "@/components/AccentColorPicker";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AuthGateCard } from "@/components/AuthGateCard";
+import { DraftStatus, LivePreviewSheet } from "@/components/LivePreviewSheet";
+import { CompletenessMeter } from "@/components/CompletenessMeter";
+import { TemplateMatchmaker } from "@/components/TemplateMatchmaker";
+import { TemplateCompare } from "@/components/TemplateCompare";
+import { TiltStage } from "@/components/TiltStage";
+import { FitResumePage } from "@/components/FitResumePage";
+import { RecentTemplatesStrip } from "@/components/RecentTemplatesStrip";
+import { useRecentTemplates } from "@/hooks/useRecentTemplates";
+import { getDefaultTemplateAccent } from "@/lib/templateTheme";
 import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 import {
   TEMPLATE_CATALOG as TEMPLATE_OPTIONS,
@@ -23,32 +32,32 @@ import { isPremiumTemplatesEnabledClient } from "@/lib/featureFlags";
 import type { CareerLevel, RoleCategory, TemplateTierFilter } from "@/lib/templateCatalog";
 
 const StepShell = ({ title }: { title: string }) => (
-  <div className="max-w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-6">
+  <div className="max-w-full rounded-2xl border border-[#dedad0] bg-white p-4 shadow-xs md:p-6">
     <div className="animate-pulse space-y-4">
       <div>
-        <div className="h-3 w-28 rounded-full bg-slate-200" />
-        <div className="mt-3 h-8 w-72 max-w-full rounded-xl bg-slate-200" />
-        <div className="mt-2 h-4 w-52 max-w-full rounded-full bg-slate-100" />
+        <div className="h-3 w-28 rounded-full bg-[#eae7df]" />
+        <div className="mt-3 h-8 w-72 max-w-full rounded-xl bg-[#eae7df]" />
+        <div className="mt-2 h-4 w-52 max-w-full rounded-full bg-[#f2f0ea]" />
       </div>
       <div className="grid gap-3 md:grid-cols-2">
-        <div className="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-4">
-          <div className="h-4 w-24 rounded-full bg-slate-200" />
+        <div className="space-y-3 rounded-2xl border border-[#e2dfd7] bg-[#faf9f6] p-4">
+          <div className="h-4 w-24 rounded-full bg-[#eae7df]" />
           <div className="space-y-2">
-            <div className="h-3 w-full rounded-full bg-slate-200" />
-            <div className="h-3 w-5/6 rounded-full bg-slate-200" />
-            <div className="h-3 w-2/3 rounded-full bg-slate-200" />
+            <div className="h-3 w-full rounded-full bg-[#eae7df]" />
+            <div className="h-3 w-5/6 rounded-full bg-[#eae7df]" />
+            <div className="h-3 w-2/3 rounded-full bg-[#eae7df]" />
           </div>
         </div>
-        <div className="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-4">
-          <div className="h-4 w-24 rounded-full bg-slate-200" />
+        <div className="space-y-3 rounded-2xl border border-[#e2dfd7] bg-[#faf9f6] p-4">
+          <div className="h-4 w-24 rounded-full bg-[#eae7df]" />
           <div className="space-y-2">
-            <div className="h-3 w-full rounded-full bg-slate-200" />
-            <div className="h-3 w-5/6 rounded-full bg-slate-200" />
-            <div className="h-3 w-2/3 rounded-full bg-slate-200" />
+            <div className="h-3 w-full rounded-full bg-[#eae7df]" />
+            <div className="h-3 w-5/6 rounded-full bg-[#eae7df]" />
+            <div className="h-3 w-2/3 rounded-full bg-[#eae7df]" />
           </div>
         </div>
       </div>
-      <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-3 text-sm text-slate-500">
+      <div className="rounded-2xl border border-dashed border-[#dedad0] bg-[#faf9f6] px-4 py-3 text-sm text-[#596377]">
         Loading {title}...
       </div>
     </div>
@@ -111,10 +120,10 @@ const stepDetails = {
 
 function FlowStrip({ activeStep }: { activeStep: number }) {
   return (
-    <nav aria-label="Resume builder progress" className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6">
-      <div className="crp-panel px-3 py-2 backdrop-blur">
-        <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-indigo-600">Template flow</span>
-        <div role="list" aria-label="Template flow steps" className="mt-2 flex flex-wrap items-center justify-start gap-2 sm:justify-center">
+    <nav aria-label="Resume builder progress" className="border-b border-[#dedad0] bg-[#f2f0ea]">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.22em] text-[#2c3275]">Template flow</span>
+        <div role="list" aria-label="Template flow steps" className="flex flex-wrap items-center gap-2">
           {flowStages.map((step, index) => {
             const isActive = index === activeStep;
             return (
@@ -125,15 +134,15 @@ function FlowStrip({ activeStep }: { activeStep: number }) {
                 aria-label={`Go to step ${index + 1}: ${step.title}`}
                 className={
                   isActive
-                    ? "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-colors bg-indigo-50 text-slate-900"
-                    : "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-colors text-slate-500"
+                    ? "inline-flex items-center gap-2 rounded-full border border-[#cfd7f0] bg-[#eceffa] px-3 py-1 text-xs font-semibold text-[#181d27]"
+                    : "inline-flex items-center gap-2 rounded-full border border-transparent px-3 py-1 text-xs font-medium text-[#596377]"
                 }
               >
                 <span
                   className={
                     isActive
-                      ? "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-sm shadow-indigo-200"
-                      : "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold border border-slate-200 bg-white text-slate-500"
+                      ? "flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#181d27] text-[10px] font-bold text-white"
+                      : "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#cbc7bc] bg-white text-[10px] font-bold text-[#596377]"
                   }
                 >
                   {step.number}
@@ -153,6 +162,7 @@ function CreatePageContent() {
   const {
     currentStep,
     selectedTemplate,
+    templateAccentColor,
     resumeData,
     setSelectedTemplate,
     setResumeData,
@@ -227,6 +237,14 @@ function CreatePageContent() {
   const previewPanelRef = useRef<HTMLDivElement>(null);
   const shouldScrollToPreviewRef = useRef(false);
   const [previewPulse, setPreviewPulse] = useState(false);
+  const [compareIds, setCompareIds] = useState<TemplateId[]>([]);
+  const [showCompare, setShowCompare] = useState(false);
+  // null = follow the default (show the draft whenever one exists); true/false = user choice.
+  const [useMyDetails, setUseMyDetails] = useState<boolean | null>(null);
+  const { recent: recentTemplateIds, record: recordRecentTemplate, clear: clearRecentTemplates } = useRecentTemplates();
+  // Only count a template as "viewed" once the user has actually interacted with the gallery,
+  // not for the default template the page focuses on load.
+  const galleryTouchedRef = useRef(false);
   // Incrementing this forces step components to remount so their useState
   // initializers re-run against the freshly-populated store.
   const [uploadKey, setUploadKey] = useState(0);
@@ -328,6 +346,8 @@ function CreatePageContent() {
     { label: "Skills added", done: resumeData.skills.length > 0 },
   ];
   const completedChecks = qualityChecks.filter((item) => item.done).length;
+  const hasDraft = draftHasContent(resumeData);
+  const showMyDetails = hasDraft && (useMyDetails ?? true);
   const builderSuggestions = [
     resumeData.summary?.trim()
       ? "Keep your summary concise and aligned with the strongest proof points in your experience."
@@ -381,6 +401,77 @@ function CreatePageContent() {
     shouldScrollToPreviewRef.current =
       scrollToPreview && typeof window !== "undefined" && window.matchMedia("(max-width: 1279px)").matches;
   }
+
+  /** Clear every gallery filter so a template chosen elsewhere is always visible in the stage. */
+  function showTemplateInGallery(templateId: TemplateId) {
+    setActiveTierFilter("all");
+    setActiveFilter("all");
+    setActiveRoleCategory("all");
+    setActiveLevelCategory("all");
+    focusTemplate(templateId, true);
+  }
+
+  function surpriseMe() {
+    const pool = orderedTemplates.filter((t) => t.id !== focusedTemplateId);
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setPreviewPulse(true);
+    focusTemplate(pick.id);
+  }
+
+  function toggleCompare(templateId: TemplateId) {
+    setCompareIds((current) => {
+      if (current.includes(templateId)) return current.filter((id) => id !== templateId);
+      // Keep the two most recent picks so a third click swaps the oldest out.
+      return [...current, templateId].slice(-2);
+    });
+  }
+
+  useEffect(() => {
+    if (focusedTemplateId && galleryTouchedRef.current) recordRecentTemplate(focusedTemplateId);
+  }, [focusedTemplateId, recordRecentTemplate]);
+
+  /** Arrow keys (plus Home/End) walk the template list and preview each one as focus lands. */
+  function onRailKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const keys = ["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft", "Home", "End"];
+    if (!keys.includes(event.key)) return;
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-template-id]"));
+    if (items.length === 0) return;
+    const current = items.findIndex((el) => el === document.activeElement || el.contains(document.activeElement));
+    if (current === -1) return;
+    event.preventDefault();
+    galleryTouchedRef.current = true;
+    cancelHoverFocus();
+    let next = current;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = Math.min(items.length - 1, current + 1);
+    if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = Math.max(0, current - 1);
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = items.length - 1;
+    const target = items[next];
+    target.focus();
+    const id = target.dataset.templateId as TemplateId | undefined;
+    if (id) setFocusedTemplateId(id);
+  }
+
+  // Desktop only: resting the pointer (or keyboard focus) on a rail item previews it in the
+  // large stage after a short intent delay. Touch and narrow layouts still use tap to focus.
+  const hoverTimerRef = useRef<number | null>(null);
+  function cancelHoverFocus() {
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  }
+  function hoverFocusTemplate(templateId: TemplateId, pointerType: string) {
+    if (pointerType !== "mouse" && pointerType !== "pen") return;
+    if (typeof window === "undefined" || !window.matchMedia("(min-width: 1280px)").matches) return;
+    cancelHoverFocus();
+    hoverTimerRef.current = window.setTimeout(() => {
+      hoverTimerRef.current = null;
+      setFocusedTemplateId(templateId);
+    }, 140);
+  }
+  useEffect(() => cancelHoverFocus, []);
 
   useEffect(() => {
     if (!focusedTemplateId || !shouldScrollToPreviewRef.current) return;
@@ -686,12 +777,11 @@ function CreatePageContent() {
 
   if (authReady && !isLoggedIn) {
     return (
-      <div className="home-shell crp-shell relative isolate flex min-h-screen max-w-full flex-col text-sm md:text-base">
+      <div className="home-shell crp-shell relative isolate flex min-h-screen max-w-full flex-col bg-[#faf9f6] text-sm md:text-base">
         <SiteHeader />
-        <div aria-hidden="true" className="home-grid-overlay pointer-events-none absolute inset-0 opacity-55" />
-        <div aria-hidden="true" className="home-hero-deco pointer-events-none absolute inset-0 opacity-60" />
-        <main className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-4 py-8 sm:px-6">
+        <main className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-4 py-12 sm:px-6">
           <AuthGateCard
+            sample="templates"
             title="Sign in to use the builder"
             description="Your resume workspace is tied to your account so you can save progress, import files, and keep edits in sync."
           />
@@ -701,113 +791,167 @@ function CreatePageContent() {
     );
   }
 
-  // ── Gate screen ──────────────────────────────────────────────────────────────
+  // ── Gate screen: Atelier Lookbook Structure ──────────────────────────────────
   if (mode === "gate") {
     return (
       <div className="home-shell crp-shell relative isolate flex min-h-screen max-w-full flex-col text-sm md:text-base">
         <SiteHeader />
-        <div aria-hidden="true" className="home-grid-overlay pointer-events-none absolute inset-0 opacity-55" />
-        <div aria-hidden="true" className="home-hero-deco pointer-events-none absolute inset-0 opacity-70" />
-        <div aria-hidden="true" className="home-hero-scan pointer-events-none absolute inset-0" />
 
-        <FlowStrip activeStep={0} />
+        <div className="mx-auto mt-4 w-full max-w-7xl px-4 sm:px-6">
+          <div className="overflow-hidden rounded-full border border-[#dfdacf] bg-white/80 shadow-xs">
+            <FlowStrip activeStep={0} />
+          </div>
+        </div>
 
-        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 pb-10 pt-4 sm:px-6">
-          <ScrollReveal delayMs={50}>
-            <section className="crp-panel relative overflow-hidden p-6 md:p-8">
-              <div aria-hidden="true" className="home-hero-scan pointer-events-none absolute inset-0" />
-              <div className="relative z-10 grid gap-8 xl:grid-cols-[1.15fr_0.85fr] xl:items-start">
-                <div>
-                  <span className="crp-badge">Template Studio</span>
-                  <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-100 sm:text-5xl">
-                    Design the resume first impression before you write a single line
-                  </h1>
-                  <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
-                    Pick a template, import an existing resume, or start fresh — then move straight into the builder without changing your workflow.
+        {/* Sculpted Atelier Split Masthead */}
+        <section className="px-4 pt-6 sm:px-6 lg:pt-8">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-8 xl:grid-cols-12">
+            <ScrollReveal delayMs={40} className="py-4 xl:col-span-7 xl:pr-6">
+              <span className="crp-badge">Template Studio</span>
+              <h1 className="font-editorial mt-5 text-3xl font-bold leading-[1.06] tracking-tight text-[#181d27] sm:text-5xl">
+                Design the resume first impression before you write a single line
+              </h1>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#414b5c]">
+                Pick a template, import an existing resume, or start fresh — then move straight into the builder without changing your workflow.
+              </p>
+
+              {hasDraft && (
+                <div className="mt-6 max-w-xl rounded-3xl border border-[#c3ddd0] bg-[#e8f3ee] p-4 sm:p-5" role="region" aria-label="Saved draft">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#1b543f]">Draft saved on this device</p>
+                  <p className="mt-1.5 text-sm font-bold text-[#181d27]">
+                    {resumeData.personalInfo.fullName?.trim() || "Untitled resume"}
+                    {resumeData.personalInfo.jobTitle?.trim() ? ` · ${resumeData.personalInfo.jobTitle.trim()}` : ""}
                   </p>
-
-                  {resumeHistory.length > 0 && (
-                    <div className="mt-6 max-w-md">
-                      <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-500" htmlFor="saved-resume-select">
-                        Continue from a saved resume
-                      </label>
-                      <select
-                        id="saved-resume-select"
-                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm"
-                        defaultValue=""
-                        onChange={(e) => {
-                          const id = e.target.value;
-                          if (!id) return;
-                          const rec = resumeHistory.find((r) => r.id === id);
-                          if (!rec) return;
-                          setResumeData(rec.resumeSnapshot);
-                          setMode("form");
-                          goToStep("personal");
-                          setPrefilled(true);
-                          setShowPrefillBanner(true);
-                        }}
-                      >
-                        <option value="">Load saved resume...</option>
-                        {resumeHistory.map((r) => (
-                          <option key={r.id} value={r.id}>{`${r.title} — ${new Date(r.createdAt).toLocaleDateString()}`}</option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                </div>
-
-                <div className="rounded-[30px] border border-slate-200 bg-slate-950 p-5 text-white shadow-[0_32px_70px_-42px_rgba(15,23,42,0.65)] md:p-6">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200">Flow</p>
-                      <h2 className="mt-2 text-2xl font-bold tracking-tight">Choose, import, edit</h2>
-                    </div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-cyan-100">
-                      <LayoutTemplate className="h-5 w-5" />
-                    </div>
-                  </div>
-
-                  <div className="mt-6 space-y-4">
-                    {[
-                      "Find a visual direction that matches your role and level.",
-                      "Import an existing resume or move into a blank tailored draft.",
-                      "Use the builder to refine content without losing template flexibility.",
-                    ].map((item, index) => (
-                      <div key={item} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white">
-                          0{index + 1}
-                        </div>
-                        <p className="text-sm leading-relaxed text-slate-200">{item}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                  <p className="mt-0.5 text-xs text-[#414b5c]">
+                    You were on {stepDetails[currentStep].title.toLowerCase()} with {completedChecks} of {qualityChecks.length} sections complete.
+                  </p>
+                  <div className="mt-3.5 flex flex-col gap-2 sm:flex-row">
                     <button
                       type="button"
-                      onClick={() => setMode("form")}
-                      className="crp-btn-primary min-h-[44px] flex-1 px-5 py-3 text-sm"
+                      onClick={() => {
+                        setUploadKey((k) => k + 1);
+                        setMode("form");
+                      }}
+                      className="crp-btn-primary min-h-[44px] px-5 py-2.5 text-sm"
                     >
-                      Skip to builder
+                      Continue draft
                     </button>
-                    <div className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                      {recommendedTemplateIds.length > 0 ? "Recommended templates available" : `${visibleTemplates.length} templates available`}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        reset();
+                        setUploadKey((k) => k + 1);
+                      }}
+                      className="crp-btn-secondary min-h-[44px] px-5 py-2.5 text-sm"
+                    >
+                      Discard draft
+                    </button>
                   </div>
                 </div>
+              )}
+
+              {resumeHistory.length > 0 && (
+                <div className="mt-6 max-w-md">
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[#596377]" htmlFor="saved-resume-select">
+                    Continue from a saved resume
+                  </label>
+                  <select
+                    id="saved-resume-select"
+                    className="crp-select"
+                    defaultValue=""
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      if (!id) return;
+                      const rec = resumeHistory.find((r) => r.id === id);
+                      if (!rec) return;
+                      setResumeData(rec.resumeSnapshot);
+                      setMode("form");
+                      goToStep("personal");
+                      setPrefilled(true);
+                      setShowPrefillBanner(true);
+                    }}
+                  >
+                    <option value="">Load saved resume...</option>
+                    {resumeHistory.map((r) => (
+                      <option key={r.id} value={r.id}>{`${r.title} — ${new Date(r.createdAt).toLocaleDateString()}`}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </ScrollReveal>
+
+            <ScrollReveal
+              delayMs={80}
+              className="relative overflow-hidden rounded-[36px] border border-[#cfd7f0] bg-gradient-to-br from-[#eceffa] via-[#f4f6fc] to-[#e8f3ee] p-6 shadow-[0_20px_50px_-30px_rgba(24,29,39,0.16)] sm:p-7 xl:col-span-5"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2c3275]">Flow</p>
+                  <h2 className="font-editorial mt-1 text-2xl font-bold tracking-tight text-[#181d27]">Choose, import, edit</h2>
+                </div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#cfd7f0] bg-white text-[#2c3275] shadow-xs">
+                  <LayoutTemplate className="h-5 w-5" />
+                </div>
               </div>
-            </section>
+
+              <div className="mt-5 space-y-2.5">
+                {[
+                  "Find a visual direction that matches your role and level.",
+                  "Import an existing resume or move into a blank tailored draft.",
+                  "Use the builder to refine content without losing template flexibility.",
+                ].map((item, index) => (
+                  <div key={item} className="flex items-start gap-3 rounded-2xl border border-[#cfd7f0]/90 bg-white/95 p-3.5 shadow-2xs">
+                    <div className="font-editorial italic flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#eceffa] text-xs font-bold text-[#2c3275]">
+                      0{index + 1}
+                    </div>
+                    <p className="text-xs leading-relaxed text-[#414b5c] sm:text-sm">{item}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => setMode("form")}
+                  className="crp-btn-primary min-h-[44px] flex-1 px-5 py-2.5 text-sm"
+                >
+                  Skip to builder
+                </button>
+                <div className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-[#c3ddd0] bg-white px-4 py-2.5 text-center text-[11px] font-bold uppercase tracking-[0.1em] text-[#1b543f]">
+                  {recommendedTemplateIds.length > 0 ? "Recommended templates available" : `${visibleTemplates.length} templates available`}
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        <main
+          className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6"
+          onPointerDownCapture={() => {
+            galleryTouchedRef.current = true;
+          }}
+          onKeyDownCapture={() => {
+            galleryTouchedRef.current = true;
+          }}
+        >
+          <ScrollReveal delayMs={60}>
+            <TemplateMatchmaker
+              templates={templates.filter((t) => premiumEnabled || !t.isPremium)}
+              onPreview={showTemplateInGallery}
+              onUse={askStartPath}
+            />
           </ScrollReveal>
 
-          <ScrollReveal delayMs={100}>
-            <section className="rounded-[32px] border border-white/10 bg-slate-950/75 p-4 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.58)] backdrop-blur md:p-5">
-              <div className="flex flex-col gap-4">
+          {/* Unified Filter Ribbon */}
+          <ScrollReveal delayMs={90}>
+            <section className="overflow-hidden rounded-3xl border border-[#dedad0] bg-[#f2f0ea]">
+              <div className="flex flex-col justify-between gap-3 border-b border-[#dedad0] bg-white px-5 py-4 md:flex-row md:items-center">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">Filter studio</p>
-                  <p className="mt-1 text-sm text-slate-200">Narrow the catalog without changing the underlying selection flow.</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2c3275]">Filter studio</p>
+                  <p className="mt-0.5 text-sm text-[#414b5c]">Narrow the catalog without changing the underlying selection flow.</p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {[
                     { key: "recommended", label: "Recommended" },
                     { key: "all", label: "All" },
@@ -818,10 +962,48 @@ function CreatePageContent() {
                       key={f.key}
                       type="button"
                       onClick={() => setActiveTierFilter(f.key as TemplateTierFilter)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         activeTierFilter === f.key
-                          ? "border-cyan-300/80 bg-cyan-300/15 text-cyan-100"
-                          : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
+                          ? "border-[#181d27] bg-[#181d27] text-white"
+                          : "border-[#dedad0] bg-[#faf9f6] text-[#414b5c] hover:border-[#181d27] hover:text-[#181d27]"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3 p-4 xl:flex-row xl:items-center xl:justify-between">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {[
+                    { key: "all", label: "All Templates" },
+                    { key: "simple", label: "Simple" },
+                    { key: "modern", label: "Modern" },
+                    { key: "one-column", label: "One column" },
+                    { key: "with-photo", label: "With photo" },
+                    { key: "professional", label: "Professional" },
+                    { key: "ats", label: "ATS" },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() =>
+                        setActiveFilter(
+                          f.key as
+                            | "all"
+                            | "simple"
+                            | "modern"
+                            | "one-column"
+                            | "with-photo"
+                            | "professional"
+                            | "ats"
+                        )
+                      }
+                      className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        activeFilter === f.key
+                          ? "border-[#cfd7f0] bg-[#eceffa] text-[#2c3275]"
+                          : "border-[#dedad0] bg-white text-[#414b5c] hover:bg-[#faf9f6] hover:text-[#181d27]"
                       }`}
                     >
                       {f.label}
@@ -829,101 +1011,86 @@ function CreatePageContent() {
                   ))}
                 </div>
 
-                <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {[
-                      { key: "all", label: "All Templates" },
-                      { key: "simple", label: "Simple" },
-                      { key: "modern", label: "Modern" },
-                      { key: "one-column", label: "One column" },
-                      { key: "with-photo", label: "With photo" },
-                      { key: "professional", label: "Professional" },
-                      { key: "ats", label: "ATS" },
-                    ].map((f) => (
-                      <button
-                        key={f.key}
-                        type="button"
-                        onClick={() =>
-                          setActiveFilter(
-                            f.key as
-                              | "all"
-                              | "simple"
-                              | "modern"
-                              | "one-column"
-                              | "with-photo"
-                              | "professional"
-                              | "ats"
-                          )
-                        }
-                        className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                          activeFilter === f.key
-                            ? "border-cyan-300/80 bg-cyan-300/15 text-cyan-100"
-                            : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
-                        }`}
-                      >
-                        {f.label}
-                      </button>
-                    ))}
-                  </div>
+                <div className="flex flex-col gap-2.5 sm:flex-row">
+                  <select
+                    value={activeRoleCategory}
+                    onChange={(event) => setActiveRoleCategory(event.target.value as RoleCategory)}
+                    className="crp-select-compact rounded-xl border border-[#cbc7bc] bg-white py-2 pl-3.5 text-xs font-semibold text-[#181d27]"
+                    aria-label="Filter by role category"
+                  >
+                    <option value="all">All role categories</option>
+                    <option value="software">Software</option>
+                    <option value="design">Design</option>
+                    <option value="product">Product</option>
+                    <option value="operations">Operations</option>
+                    <option value="leadership">Leadership</option>
+                  </select>
 
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <select
-                      value={activeRoleCategory}
-                      onChange={(event) => setActiveRoleCategory(event.target.value as RoleCategory)}
-                      className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-xs font-medium text-slate-100"
-                      aria-label="Filter by role category"
-                    >
-                      <option value="all">All role categories</option>
-                      <option value="software">Software</option>
-                      <option value="design">Design</option>
-                      <option value="product">Product</option>
-                      <option value="operations">Operations</option>
-                      <option value="leadership">Leadership</option>
-                    </select>
-
-                    <select
-                      value={activeLevelCategory}
-                      onChange={(event) => setActiveLevelCategory(event.target.value as CareerLevel)}
-                      className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-xs font-medium text-slate-100"
-                      aria-label="Filter by level category"
-                    >
-                      <option value="all">All levels</option>
-                      <option value="entry">Entry</option>
-                      <option value="mid">Mid</option>
-                      <option value="senior">Senior</option>
-                    </select>
-                  </div>
+                  <select
+                    value={activeLevelCategory}
+                    onChange={(event) => setActiveLevelCategory(event.target.value as CareerLevel)}
+                    className="crp-select-compact rounded-xl border border-[#cbc7bc] bg-white py-2 pl-3.5 text-xs font-semibold text-[#181d27]"
+                    aria-label="Filter by level category"
+                  >
+                    <option value="all">All levels</option>
+                    <option value="entry">Entry</option>
+                    <option value="mid">Mid</option>
+                    <option value="senior">Senior</option>
+                  </select>
                 </div>
               </div>
             </section>
           </ScrollReveal>
 
-          <ScrollReveal delayMs={150}>
+          {/* Two-Pane Atelier Lookbook */}
+          <ScrollReveal delayMs={130}>
             {!!orderedTemplates.length && focusedTemplate && (
               <section className="space-y-6">
-                <div className="rounded-[36px] border border-white/10 bg-slate-950/75 p-4 shadow-[0_26px_70px_-46px_rgba(15,23,42,0.6)] backdrop-blur md:p-6">
-                  <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                <RecentTemplatesStrip
+                  templates={templates}
+                  recentIds={recentTemplateIds}
+                  activeId={focusedTemplate.id}
+                  onSelect={(id) => {
+                    galleryTouchedRef.current = true;
+                    showTemplateInGallery(id);
+                  }}
+                  onClear={clearRecentTemplates}
+                />
+                <div className="overflow-hidden rounded-3xl border border-[#dedad0] bg-white shadow-[0_18px_48px_-32px_rgba(24,29,39,0.1)]">
+                  <div className="flex flex-col gap-3 border-b border-[#dedad0] bg-[#faf9f6] p-5 md:flex-row md:items-end md:justify-between md:px-7">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">Template gallery</p>
-                      <h4 className="mt-1 text-2xl font-bold tracking-tight text-white md:text-3xl">A focused browsing layout with a persistent preview</h4>
-                      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#596377]">Template gallery</p>
+                      <h4 className="font-editorial mt-1 text-2xl font-bold tracking-tight text-[#181d27] md:text-3xl">
+                        A focused browsing layout with a persistent preview
+                      </h4>
+                      <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#414b5c]">
                         Scroll the template column on the left while the large preview stays visible on the right — choose once it feels right.
                       </p>
                     </div>
-                    <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-300">
+                    <div className="inline-flex self-start rounded-full border border-[#cfd7f0] bg-[#eceffa] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#2c3275] md:self-auto">
                       {orderedTemplates.length} templates
                     </div>
                   </div>
 
-                  <div className="grid gap-5 xl:grid-cols-[minmax(280px,30%)_minmax(0,70%)] xl:items-start">
-                    <div className="rounded-[30px] border border-white/10 bg-slate-950/70 p-3 shadow-[0_18px_50px_-40px_rgba(15,23,42,0.5)] xl:h-[920px] xl:overflow-hidden">
+                  <div className="grid divide-y divide-[#dedad0] xl:grid-cols-[minmax(300px,34%)_minmax(0,66%)] xl:min-h-[920px] xl:divide-x xl:divide-y-0">
+                    {/* Left Catalog Index Rail */}
+                    <div className="relative bg-[#faf9f6] p-4 xl:p-0">
+                      <div className="xl:absolute xl:inset-0 xl:flex xl:flex-col xl:p-4">
                       <div className="mb-3 flex items-center justify-between gap-3 px-2">
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">Templates</p>
-                        </div>
+                        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#596377]">Templates</p>
+                        <p className="hidden text-[10px] font-semibold text-[#596377] xl:block">
+                          <kbd className="rounded border border-[#cbc7bc] bg-white px-1 font-sans">↑</kbd>{" "}
+                          <kbd className="rounded border border-[#cbc7bc] bg-white px-1 font-sans">↓</kbd> to browse
+                        </p>
                       </div>
 
-                      <div className="space-y-3 xl:h-[820px] xl:overflow-y-auto xl:pr-2">
+                      <div
+                        className="space-y-3 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:pr-2"
+                        onKeyDown={onRailKeyDown}
+                        onPointerEnter={() => {
+                          galleryTouchedRef.current = true;
+                        }}
+                      >
                         {orderedTemplates.map((t) => {
                           const isFocused = focusedTemplate.id === t.id;
 
@@ -931,15 +1098,19 @@ function CreatePageContent() {
                             <button
                               key={t.id}
                               type="button"
+                              data-template-id={t.id}
                               onClick={() => focusTemplate(t.id, true)}
-                              className={`crp-template-rail-item w-full rounded-[26px] border p-3 text-left ${
+                              onPointerEnter={(event) => hoverFocusTemplate(t.id, event.pointerType)}
+                              onPointerLeave={cancelHoverFocus}
+                              onFocus={() => hoverFocusTemplate(t.id, "mouse")}
+                              className={`crp-template-rail-item w-full rounded-2xl border p-3 text-left ${
                                 isFocused
-                                  ? "border-cyan-300/70 bg-cyan-300/10 text-white shadow-[0_28px_70px_-42px_rgba(34,211,238,0.35)]"
-                                  : "border-white/10 bg-white/5 text-slate-100 hover:border-white/20 hover:bg-white/10"
+                                  ? "border-[#2c3275] bg-[#eceffa] shadow-xs"
+                                  : "border-[#dedad0] bg-white hover:border-[#cbc7bc] hover:bg-[#f2f0ea]/60"
                               }`}
                             >
                               <div className="flex gap-3">
-                                <div className={`w-20 shrink-0 overflow-hidden rounded-2xl border p-1 ${isFocused ? "border-white/10 bg-white/10" : "border-slate-200 bg-white"}`}>
+                                <div className="w-20 shrink-0 overflow-hidden rounded-xl border border-[#dedad0] bg-white p-1">
                                   <TemplatePreviewCard template={t} />
                                 </div>
                                 <div className="min-w-0 flex-1">
@@ -953,17 +1124,15 @@ function CreatePageContent() {
                                     )}
                                   </div>
 
-                                  <p className={`mt-2 truncate text-sm font-semibold ${isFocused ? "text-white" : "text-slate-100"}`}>{t.name}</p>
-                                  <p className={`mt-1 text-xs leading-relaxed ${isFocused ? "text-slate-200" : "text-slate-300"}`}>{t.style}</p>
-                                  <p className={`mt-2 line-clamp-2 text-xs leading-relaxed ${isFocused ? "text-slate-200" : "text-slate-300"}`}>{t.description}</p>
+                                  <p className="mt-2 truncate text-sm font-bold text-[#181d27]">{t.name}</p>
+                                  <p className="mt-0.5 text-xs font-medium text-[#596377]">{t.style}</p>
+                                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#414b5c]">{t.description}</p>
 
                                   <div className="mt-2 flex flex-wrap gap-1">
                                     {t.tags.slice(0, 2).map((tag) => (
                                       <span
                                         key={tag}
-                                        className={`rounded-full px-2 py-0.5 text-[10px] ${
-                                          isFocused ? "border border-white/10 bg-white/10 text-slate-200" : "border border-white/10 bg-slate-900/70 text-slate-300"
-                                        }`}
+                                        className="rounded-full border border-[#dedad0] bg-white px-2 py-0.5 text-[10px] font-medium text-[#414b5c]"
                                       >
                                         {tag}
                                       </span>
@@ -979,81 +1148,150 @@ function CreatePageContent() {
                           );
                         })}
                       </div>
+                      </div>
                     </div>
 
+                    {/* Right Specimen Mat Stage */}
                     <div
                       ref={previewPanelRef}
-                      className={`rounded-[30px] border bg-slate-950 p-4 text-white shadow-[0_30px_80px_-44px_rgba(15,23,42,0.62)] transition-all duration-500 md:p-6 ${
-                        previewPulse
-                          ? "border-cyan-300 shadow-[0_0_0_1px_rgba(165,243,252,0.55),0_30px_80px_-44px_rgba(34,211,238,0.45)]"
-                          : "border-white/10"
+                      className={`bg-[#f2f0ea]/65 p-5 transition-all duration-300 md:p-7 ${
+                        previewPulse ? "ring-2 ring-[#3e3bb8] ring-inset" : ""
                       }`}
                     >
-                      <div className="flex flex-wrap items-center gap-2">
-                        {focusedTemplate.isPremium && (
-                          <span className="crp-premium-badge">{focusedTemplate.premiumBadgeType ?? "Premium"}</span>
-                        )}
-                        {focusedTemplate.atsScore != null && <span className="crp-ats-badge">ATS {focusedTemplate.atsScore}</span>}
-                        {recommendedTemplateIds.includes(focusedTemplate.id) && (
-                          <span className="crp-ai-pick-badge">
-                            <span className="text-[11px]">✨ Recommended</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mt-4 flex flex-col gap-3 md:items-start">
+                      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#dedad0] pb-5">
                         <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200">Live preview</p>
-                          <h4 className="mt-2 text-3xl font-black tracking-tight text-white md:text-4xl">{focusedTemplate.name}</h4>
-                          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 md:text-base">{focusedTemplate.description}</p>
-                        </div>
-                      </div>
-
-                      <div key={focusedTemplate.id} className="crp-template-stage mt-5 rounded-[28px] border border-white/10 bg-white/5 p-3 md:p-4">
-                        <div className="rounded-[22px] border border-white/10 bg-white p-2 shadow-[0_32px_70px_-52px_rgba(15,23,42,0.6)] transition-transform duration-500 ease-out">
-                          <TemplatePreviewCard template={focusedTemplate} />
-                        </div>
-                      </div>
-
-                      <div className="mt-4 rounded-[24px] border border-white/10 bg-white/5 p-4">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200">Color options</p>
-                            <p className="mt-1 text-sm text-slate-300">Try the preset accents for this template before applying it.</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2c3275]">Live preview</span>
+                            {focusedTemplate.isPremium && (
+                              <span className="crp-premium-badge">{focusedTemplate.premiumBadgeType ?? "Premium"}</span>
+                            )}
+                            {focusedTemplate.atsScore != null && <span className="crp-ats-badge">ATS {focusedTemplate.atsScore}</span>}
+                            {recommendedTemplateIds.includes(focusedTemplate.id) && (
+                              <span className="crp-ai-pick-badge">
+                                <span className="text-[11px]">✨ Recommended</span>
+                              </span>
+                            )}
                           </div>
-                          <AccentColorPicker templateId={focusedTemplate.id} />
+                          <h4 className="font-editorial mt-2 text-3xl font-bold tracking-tight text-[#181d27] md:text-4xl">
+                            {focusedTemplate.name}
+                          </h4>
+                          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#414b5c]">{focusedTemplate.description}</p>
+                        </div>
+
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={surpriseMe}
+                            className="crp-btn-secondary min-h-[48px] px-4 py-3 text-sm"
+                          >
+                            Surprise me
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleCompare(focusedTemplate.id)}
+                            aria-pressed={compareIds.includes(focusedTemplate.id)}
+                            className={`min-h-[48px] rounded-full border px-4 py-3 text-sm font-semibold transition-colors ${
+                              compareIds.includes(focusedTemplate.id)
+                                ? "border-[#2c3275] bg-[#eceffa] text-[#2c3275]"
+                                : "border-[#cbc7bc] bg-white text-[#414b5c] hover:border-[#181d27] hover:text-[#181d27]"
+                            }`}
+                          >
+                            {compareIds.includes(focusedTemplate.id) ? "In comparison" : "Add to compare"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => askStartPath(focusedTemplate.id)}
+                            className="crp-btn-primary min-h-[48px] px-6 py-3 text-sm"
+                          >
+                            Select this template
+                          </button>
                         </div>
                       </div>
 
-                      <div className="mt-5 flex flex-wrap gap-1.5">
-                        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-200">
-                          {focusedTemplate.style}
-                        </span>
-                        {focusedTemplate.tags.slice(0, 4).map((tag) => (
-                          <span key={tag} className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] text-slate-300">
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-
-                      {!!focusedTemplate.recommendedFor?.length && (
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {focusedTemplate.recommendedFor.slice(0, 3).map((role) => (
-                            <span key={role} className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-medium text-cyan-100">
-                              {role}
-                            </span>
-                          ))}
+                      {hasDraft && (
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+                          <div role="group" aria-label="Preview content" className="inline-flex rounded-full border border-[#cbc7bc] bg-white p-1">
+                            {[
+                              { value: false, label: "Sample content" },
+                              { value: true, label: "My details" },
+                            ].map((option) => {
+                              const active = showMyDetails === option.value;
+                              return (
+                                <button
+                                  key={option.label}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() => setUseMyDetails(option.value)}
+                                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                                    active ? "bg-[#181d27] text-white" : "text-[#414b5c] hover:text-[#181d27]"
+                                  }`}
+                                >
+                                  {option.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {showMyDetails && (
+                            <p className="text-[11px] font-medium text-[#596377]">Showing your saved draft in this template.</p>
+                          )}
                         </div>
                       )}
 
-                      <div className="mt-6 border-t border-white/10 pt-5">
-                        <button
-                          type="button"
-                          onClick={() => askStartPath(focusedTemplate.id)}
-                          className="crp-btn-primary min-h-[48px] w-full px-5 py-3 text-sm"
-                        >
-                          Select this template
-                        </button>
+                      <div key={`${focusedTemplate.id}-${showMyDetails ? "mine" : "sample"}`} className={`crp-template-stage rounded-3xl border border-[#dedad0] bg-[#eae7df] p-3 md:p-5 ${hasDraft ? "mt-3" : "mt-5"}`}>
+                        <TiltStage>
+                          {showMyDetails ? (
+                            <FitResumePage
+                              data={resumeData}
+                              templateId={focusedTemplate.id}
+                              accentColor={
+                                selectedTemplate === focusedTemplate.id
+                                  ? templateAccentColor
+                                  : getDefaultTemplateAccent(focusedTemplate.id)
+                              }
+                            />
+                          ) : (
+                            <div className="rounded-2xl border border-[#dedad0] bg-white p-2 shadow-[0_24px_50px_-32px_rgba(24,29,39,0.22)]">
+                              <TemplatePreviewCard template={focusedTemplate} />
+                            </div>
+                          )}
+                        </TiltStage>
+                      </div>
+
+                      <div className="mt-5 grid gap-4 md:grid-cols-2">
+                        <div className="rounded-2xl border border-[#cfd7f0] bg-[#eceffa] p-4">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2c3275]">Color options</p>
+                              <p className="mt-1 text-xs text-[#414b5c]">Try the preset accents for this template before applying it.</p>
+                            </div>
+                            <AccentColorPicker templateId={focusedTemplate.id} />
+                          </div>
+                        </div>
+
+                        <div className="rounded-2xl border border-[#dedad0] bg-white p-4">
+                          <div className="flex flex-wrap gap-1.5">
+                            {focusedTemplate.style?.trim() ? (
+                              <span className="rounded-full border border-[#cfd7f0] bg-[#eceffa] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#2c3275]">
+                                {focusedTemplate.style}
+                              </span>
+                            ) : null}
+                            {focusedTemplate.tags.filter((tag) => tag?.trim()).slice(0, 4).map((tag) => (
+                              <span key={tag} className="rounded-full border border-[#dedad0] bg-[#faf9f6] px-2.5 py-1 text-[10px] font-medium text-[#414b5c]">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+
+                          {!!focusedTemplate.recommendedFor?.length && (
+                            <div className="mt-2.5 flex flex-wrap gap-1.5">
+                              {focusedTemplate.recommendedFor.slice(0, 3).map((role) => (
+                                <span key={role} className="rounded-full border border-[#c3ddd0] bg-[#e8f3ee] px-2.5 py-0.5 text-[10px] font-semibold text-[#1b543f]">
+                                  {role}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1061,280 +1299,349 @@ function CreatePageContent() {
               </section>
             )}
 
-          {visibleTemplates.length === 0 && (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">
-              No templates match your current filters.
-            </div>
-          )}
+            {visibleTemplates.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-[#cbc7bc] bg-[#f2f0ea] px-4 py-8 text-center text-sm text-[#414b5c]">
+                No templates match your current filters.
+              </div>
+            )}
 
-          {!!visibleTemplates.length && (
-            <div className="mt-6 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50/70 to-cyan-50/65 px-4 py-3 text-sm text-slate-700">
-              <p className="font-semibold text-indigo-700">All templates are ATS-optimized and recruiter-approved.</p>
-              <p className="mt-0.5 text-xs text-slate-600">You can change your template anytime. Your content remains safe.</p>
-            </div>
-          )}
+            {!!visibleTemplates.length && (
+              <div className="mt-6 flex flex-col justify-between gap-2 rounded-2xl border border-[#c3ddd0] bg-[#e8f3ee] px-5 py-4 text-sm sm:flex-row sm:items-center">
+                <p className="font-bold text-[#1b543f]">All templates are ATS-optimized and recruiter-approved.</p>
+                <p className="text-xs text-[#414b5c]">You can change your template anytime. Your content remains safe.</p>
+              </div>
+            )}
 
-          {fileInput}
-        </ScrollReveal>
+            {fileInput}
+          </ScrollReveal>
         </main>
 
-          {uploading && (
-            <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-900/30 px-4 backdrop-blur-sm">
-              <div className="flex w-[calc(100vw-32px)] max-w-sm flex-col items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-5 shadow-xl md:px-6">
-                <span className="text-2xl animate-spin inline-block">⟳</span>
-                <p className="text-sm font-medium text-slate-700 text-center transition-all">
-                  {UPLOAD_MESSAGES[uploadMsgIdx]}
-                </p>
-              </div>
+        {compareIds.length > 0 && (
+          <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
+            <div
+              role="region"
+              aria-label="Template comparison tray"
+              className="pointer-events-auto flex max-w-full flex-wrap items-center gap-2 rounded-full border border-[#2b3262] bg-[#1a2048] px-3 py-2 text-white shadow-[0_18px_40px_-18px_rgba(18,22,46,0.6)]"
+            >
+              {compareIds.map((id) => {
+                const t = templates.find((item) => item.id === id);
+                return (
+                  <span key={id} className="inline-flex items-center gap-1.5 rounded-full bg-white/12 py-1 pl-3 pr-1.5 text-xs font-semibold">
+                    {t?.name ?? id}
+                    <button
+                      type="button"
+                      onClick={() => toggleCompare(id)}
+                      aria-label={`Remove ${t?.name ?? id} from comparison`}
+                      className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 text-[10px] hover:bg-white/30"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                );
+              })}
+              {compareIds.length < 2 ? (
+                <span className="px-2 text-xs text-white/75">Pick one more to compare</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowCompare(true)}
+                  className="rounded-full bg-white px-4 py-1.5 text-xs font-bold text-[#181d27] hover:bg-[#eceffa]"
+                >
+                  Compare side by side
+                </button>
+              )}
             </div>
-          )}
+          </div>
+        )}
 
-          {uploadError && <p className="mt-4 text-sm text-red-500">{uploadError}</p>}
+        {showCompare && compareIds.length === 2 && (() => {
+          const pair = compareIds.map((id) => templates.find((t) => t.id === id));
+          if (!pair[0] || !pair[1]) return null;
+          return (
+            <TemplateCompare
+              templates={[pair[0], pair[1]]}
+              onClose={() => setShowCompare(false)}
+              onChoose={(id) => {
+                setShowCompare(false);
+                askStartPath(id);
+              }}
+            />
+          );
+        })()}
 
-          {showStartChoice && (
-            <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 px-4 backdrop-blur-sm">
-              <div className="crp-module-accent crp-soft-radial w-[calc(100vw-32px)] max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl md:p-5">
-                <h3 className="text-lg font-bold text-slate-900 mb-1">Template selected</h3>
-                <p className="text-sm text-slate-600 mb-4">
+        {uploading && (
+          <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#181d27]/35 px-4">
+            <div className="flex w-[calc(100vw-32px)] max-w-sm flex-col items-center gap-3 rounded-2xl border border-[#dedad0] bg-white px-4 py-5 shadow-xl md:px-6">
+              <span className="inline-block animate-spin text-2xl text-[#3e3bb8]">⟳</span>
+              <p className="text-center text-sm font-medium text-[#181d27] transition-all">
+                {UPLOAD_MESSAGES[uploadMsgIdx]}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {uploadError && <p className="mx-auto mt-4 max-w-7xl px-6 text-sm text-[#b42318]">{uploadError}</p>}
+
+        {showStartChoice && (
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#181d27]/40 px-4">
+            <div className="w-[calc(100vw-32px)] max-w-md overflow-hidden rounded-3xl border border-[#dedad0] bg-white shadow-2xl">
+              <div className="border-b border-[#cfd7f0] bg-[#eceffa] p-5">
+                <h3 className="font-editorial text-xl font-bold text-[#181d27]">Template selected</h3>
+                <p className="mt-1 text-sm text-[#414b5c]">
                   Great choice. Do you want to import an existing resume or start fresh with this template?
                 </p>
+              </div>
 
-                <div className="grid grid-cols-1 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      trackEvent("template_apply_attempt", { action: "import_resume", templateId: pendingTemplate || selectedTemplate });
-                      if (pendingTemplate) setSelectedTemplate(pendingTemplate);
-                      setShowStartChoice(false);
-                      fileRef.current?.click();
-                    }}
-                    className="crp-btn-secondary min-h-[44px] w-full px-4 py-2.5 text-sm"
-                  >
-                    Import Resume
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      trackEvent("template_apply_attempt", { action: "start_afresh", templateId: pendingTemplate || selectedTemplate });
-                      startFreshFlow(pendingTemplate || selectedTemplate);
-                      setShowStartChoice(false);
-                      setMode("form");
-                    }}
-                    className="crp-btn-primary min-h-[44px] w-full px-4 py-2.5 text-sm"
-                  >
-                    Start Afresh
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowStartChoice(false);
-                      setPendingTemplate(null);
-                    }}
-                    className="min-h-[44px] w-full px-4 py-2 text-sm text-slate-500 hover:text-slate-700"
-                  >
-                    Cancel
-                  </button>
+              <div className="grid grid-cols-1 gap-2.5 p-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent("template_apply_attempt", { action: "import_resume", templateId: pendingTemplate || selectedTemplate });
+                    if (pendingTemplate) setSelectedTemplate(pendingTemplate);
+                    setShowStartChoice(false);
+                    fileRef.current?.click();
+                  }}
+                  className="crp-btn-secondary min-h-[44px] w-full px-4 py-2.5 text-sm"
+                >
+                  Import Resume
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent("template_apply_attempt", { action: "start_afresh", templateId: pendingTemplate || selectedTemplate });
+                    startFreshFlow(pendingTemplate || selectedTemplate);
+                    setShowStartChoice(false);
+                    setMode("form");
+                  }}
+                  className="crp-btn-primary min-h-[44px] w-full px-4 py-2.5 text-sm"
+                >
+                  Start Afresh
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowStartChoice(false);
+                    setPendingTemplate(null);
+                  }}
+                  className="min-h-[44px] w-full px-4 py-2 text-sm font-medium text-[#596377] hover:text-[#181d27]"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {previewTemplate && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#181d27]/45 px-4 py-6">
+            <div className="max-h-full w-[calc(100vw-32px)] max-w-5xl overflow-y-auto overflow-x-hidden rounded-3xl border border-[#dedad0] bg-[#faf9f6] p-4 shadow-2xl md:p-6">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.45fr_1fr]">
+                <div className="rounded-2xl border border-[#dedad0] bg-white p-2">
+                  <TemplatePreviewCard template={previewTemplate} />
+                </div>
+                <div className="rounded-2xl border border-[#dedad0] bg-white p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="font-editorial text-[24px] font-bold tracking-tight text-[#181d27] md:text-[30px]">{previewTemplate.name}</h3>
+                    {previewTemplate.isPremium && <span className="crp-premium-badge">Premium</span>}
+                  </div>
+                  <p className="mt-1 break-words text-sm text-[#414b5c] md:text-base">{previewTemplate.description}</p>
+
+                  {previewTemplate.atsScore != null ? (
+                    <div className="mt-4 rounded-2xl border border-[#c3ddd0] bg-[#e8f3ee] p-3.5">
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-[#1b543f]">Template ATS Confidence</p>
+                      <div className="mt-1.5 flex items-center justify-between">
+                        <p className="text-sm font-semibold text-[#181d27]">ATS Score</p>
+                        <span className="text-lg font-bold text-[#1b6349]">{previewTemplate.atsScore}</span>
+                      </div>
+                      <div className="mt-2 crp-score-meter">
+                        <div
+                          className="h-full rounded-full bg-[#1b6349]"
+                          style={{ width: `${Math.min(100, Math.max(0, previewTemplate.atsScore))}%` }}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-sm text-[#596377]">No template selected. Please choose one.</p>
+                  )}
+
+                  <div className="mt-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#596377]">Strengths</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {previewTemplate.tags.map((tag: string) => (
+                        <span key={tag} className="rounded-full border border-[#dedad0] bg-[#faf9f6] px-2.5 py-0.5 text-xs text-[#414b5c]">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#596377]">Recommended Industries</p>
+                    <p className="mt-1 text-sm text-[#181d27]">{previewTemplate.recommendedIndustries.join(", ")}</p>
+                  </div>
+
+                  <div className="mt-5 flex flex-col gap-2 md:flex-row">
+                    <button
+                      type="button"
+                      className="crp-btn-primary min-h-[44px] w-full px-4 py-2 text-sm md:w-auto"
+                      onClick={() => {
+                        askStartPath(previewTemplate.id);
+                        setPreviewTemplate(null);
+                      }}
+                    >
+                      Use This Template
+                    </button>
+                    <button
+                      type="button"
+                      className="crp-btn-secondary min-h-[44px] w-full px-4 py-2 text-sm md:w-auto"
+                      onClick={() => setPreviewTemplate(null)}
+                    >
+                      Close
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-          )}
-
-          {previewTemplate && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4 py-6 backdrop-blur-sm">
-              <div className="max-h-full w-[calc(100vw-32px)] max-w-5xl overflow-y-auto overflow-x-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl md:p-5">
-                <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.45fr_1fr]">
-                  <div className="rounded-2xl border border-slate-200 bg-white p-2">
-                    <TemplatePreviewCard template={previewTemplate} />
-                  </div>
-                  <div className="crp-card-soft crp-glass crp-module-accent p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="text-[22px] font-bold tracking-tight text-slate-900 md:text-[30px]">{previewTemplate.name}</h3>
-                      {previewTemplate.isPremium && <span className="crp-premium-badge">Premium</span>}
-                    </div>
-                    <p className="mt-1 break-words text-sm text-slate-600 md:text-base">{previewTemplate.description}</p>
-
-                    {previewTemplate.atsScore != null ? (
-                      <div className="mt-3 crp-score-card p-3">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Template ATS Confidence</p>
-                        <div className="mt-1.5 flex items-center justify-between">
-                          <p className="text-sm font-semibold text-slate-700">ATS Score</p>
-                          <span className="text-lg font-bold text-emerald-700">{previewTemplate.atsScore}</span>
-                        </div>
-                        <div className="mt-2 crp-score-meter">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500"
-                            style={{ width: `${Math.min(100, Math.max(0, previewTemplate.atsScore))}%` }}
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="mt-3 text-sm text-slate-500">No template selected. Please choose one.</p>
-                    )}
-
-                    <div className="mt-3">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Strengths</p>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {previewTemplate.tags.map((tag: string) => (
-                          <span key={tag} className="rounded-full bg-white/90 px-2 py-0.5 text-xs text-slate-700 border border-slate-200">
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="mt-3">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Recommended Industries</p>
-                      <p className="mt-1 text-sm text-slate-700">{previewTemplate.recommendedIndustries.join(", ")}</p>
-                    </div>
-
-                    <div className="mt-4 flex flex-col gap-2 md:flex-row">
-                      <button
-                        type="button"
-                        className="crp-btn-primary min-h-[44px] w-full px-4 py-2 text-sm md:w-auto"
-                        onClick={() => {
-                          askStartPath(previewTemplate.id);
-                          setPreviewTemplate(null);
-                        }}
-                      >
-                        Use This Template
-                      </button>
-                      <button
-                        type="button"
-                        className="crp-btn-secondary min-h-[44px] w-full px-4 py-2 text-sm md:w-auto"
-                        onClick={() => setPreviewTemplate(null)}
-                      >
-                        Close
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+          </div>
+        )}
 
         <SiteFooter />
       </div>
     );
   }
 
-  // ── Form screen ──────────────────────────────────────────────────────────────
+  // ── Form screen: Compact Briefing Ribbon + Studio Spine + Paper Sheet ────────
   return (
-    <div className="home-shell crp-shell relative isolate min-h-screen max-w-full overflow-x-hidden text-sm md:text-base">
+    <div className="home-shell crp-shell relative isolate min-h-screen max-w-full overflow-x-clip bg-[#faf9f6] text-sm md:text-base">
       <SiteHeader />
-      <div aria-hidden="true" className="home-grid-overlay pointer-events-none absolute inset-0 opacity-55" />
-      <div aria-hidden="true" className="home-hero-deco pointer-events-none absolute inset-0 opacity-70" />
-      <div aria-hidden="true" className="home-hero-scan pointer-events-none absolute inset-0" />
 
       <FlowStrip activeStep={currentStep === "preview" ? 2 : 1} />
 
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 pb-10 pt-6 sm:px-6">
-        <ScrollReveal delayMs={60}>
-<section className="crp-panel relative overflow-hidden p-6 md:p-8">
-            <div aria-hidden="true" className="home-hero-scan pointer-events-none absolute inset-0" />
-            <div className="relative z-10 grid gap-8 xl:grid-cols-[1.08fr_0.92fr] xl:items-start">
-              <div>
+      {/* Compact Architectural Workspace Header + 3-Cell Ledger */}
+      <section className="border-b border-[#dedad0] bg-[#faf9f6]">
+        <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
+          <ScrollReveal delayMs={40}>
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-7">
                 <span className="crp-badge">Resume Builder</span>
-                <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-100 sm:text-5xl">A cleaner editing workspace with the same workflow underneath.</h1>
-                <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
+                <h1 className="font-editorial mt-3 text-3xl font-bold leading-tight tracking-tight text-[#181d27] sm:text-4xl">
+                  A cleaner editing workspace with the same workflow underneath.
+                </h1>
+                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#414b5c] sm:text-base">
                   Your step flow, parsing, and template logic stay the same. This shell just makes the editing workspace easier to scan and use.
                 </p>
-
-                <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl border border-slate-200 bg-white/90 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Current step</p>
-                    <p className="mt-2 text-sm font-semibold text-slate-900">{currentStepMeta.title}</p>
-                  </div>
-                  <div className="rounded-2xl border border-slate-200 bg-white/90 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Template</p>
-                    <p className="mt-2 text-sm font-semibold capitalize text-slate-900">{selectedTemplate}</p>
-                  </div>
-                  <div className="rounded-2xl border border-slate-200 bg-white/90 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Quality checks</p>
-                    <p className="mt-2 text-sm font-semibold text-slate-900">{completedChecks}/5 completed</p>
-                  </div>
-                </div>
               </div>
 
-              <div className="rounded-[30px] border border-slate-200 bg-slate-950 p-5 text-white shadow-[0_32px_70px_-42px_rgba(15,23,42,0.65)] md:p-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200">Workspace status</p>
-                <div className="mt-4 space-y-4">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">What you are editing</p>
-                    <p className="mt-2 text-lg font-semibold text-white">{currentStepMeta.title}</p>
-                    <p className="mt-1 text-sm text-slate-300">{currentStepMeta.helper}</p>
+              <div className="lg:col-span-5">
+                {!prefilled && (
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById("resume-upload-input")?.click()}
+                    disabled={uploading}
+                    aria-busy={uploading}
+                    className={`crp-btn-secondary mb-3 min-h-[46px] w-full px-5 py-2.5 text-sm ${
+                      uploading ? "cursor-wait opacity-80" : ""
+                    }`}
+                  >
+                    {uploading ? (UPLOAD_MESSAGES[uploadMsgIdx] ?? "Reading your resume...") : "Upload resume into this workspace"}
+                  </button>
+                )}
+                <div className="grid grid-cols-3 divide-x divide-[#dedad0] overflow-hidden rounded-2xl border border-[#dedad0] bg-white">
+                  <div className="p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#596377]">Current step</p>
+                    <p className="mt-1 truncate text-xs font-bold text-[#181d27] sm:text-sm">{currentStepMeta.title}</p>
                   </div>
-
-                  {!prefilled && (
-                    <button
-                      type="button"
-                      onClick={() => document.getElementById("resume-upload-input")?.click()}
-                      disabled={uploading}
-                      aria-busy={uploading}
-                      className={`min-h-[48px] w-full rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition ${
-                        uploading ? "opacity-90 cursor-wait" : "hover:bg-slate-100"
-                      }`}
-                    >
-                      {uploading ? (UPLOAD_MESSAGES[uploadMsgIdx] ?? "Reading your resume...") : "Upload resume into this workspace"}
-                    </button>
-                  )}
-
-                  <div className="flex flex-wrap gap-2">
-                    {qualityChecks.slice(0, 4).map((item) => (
-                      <div key={item.label} className={`rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${item.done ? "bg-emerald-50 text-emerald-700" : "bg-white/10 text-slate-300"}`}>
-                        {item.label}
-                      </div>
-                    ))}
+                  <div className="bg-[#eceffa]/55 p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#2c3275]">Template</p>
+                    <p className="mt-1 truncate text-xs font-bold capitalize text-[#181d27] sm:text-sm">{selectedTemplate}</p>
+                  </div>
+                  <div className="bg-[#e8f3ee]/60 p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#1b543f]">Quality checks</p>
+                    <p className="mt-1 text-xs font-bold text-[#181d27] sm:text-sm">{completedChecks}/5 completed</p>
                   </div>
                 </div>
               </div>
             </div>
-          </section>
-        </ScrollReveal>
+          </ScrollReveal>
+        </div>
+      </section>
 
-        <section className="grid gap-6 xl:grid-cols-[290px_minmax(0,1fr)] xl:items-start">
-          <aside className="space-y-4 lg:sticky lg:top-20 xl:top-28 lg:self-start lg:z-10">
-              <div className="rounded-[30px] border border-slate-200 bg-white p-5 shadow-[0_24px_60px_-46px_rgba(15,23,42,0.24)]">
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Step navigator</p>
-                <div className="hidden xl:block">
-                  <StepIndicator variant="vertical" />
-                </div>
-                <div className="xl:hidden">
-                  <StepIndicator />
-                </div>
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
+        <section className="grid gap-6 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start">
+          {/* Persistent Left Studio Spine */}
+          <aside className="space-y-4 lg:sticky lg:top-24 lg:z-10 lg:self-start">
+            <div className="rounded-3xl border border-[#dedad0] bg-white p-5 shadow-xs">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#596377]">Step navigator</p>
+              <div className="hidden xl:block">
+                <StepIndicator variant="vertical" />
+              </div>
+              <div className="xl:hidden">
+                <StepIndicator />
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-[#cfd7f0] bg-[#eceffa] p-5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2c3275]">Workspace status</p>
+              <div className="mt-2.5">
+                <DraftStatus />
+              </div>
+              <div className="mt-3 rounded-2xl border border-[#cfd7f0] bg-white p-3.5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#596377]">What you are editing</p>
+                <p className="mt-1 text-sm font-bold text-[#181d27]">{currentStepMeta.title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-[#414b5c]">{currentStepMeta.helper}</p>
               </div>
 
-              <div className="rounded-[30px] border border-slate-200 bg-white p-5 shadow-[0_24px_60px_-46px_rgba(15,23,42,0.24)]">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                  <Wand2 className="h-4 w-4 text-cyan-600" />
-                  AI suggestions
-                </div>
-                <div className="mt-3 space-y-3">
-                  {builderSuggestions.slice(0, 2).map((item) => (
-                    <div key={item} className="rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm leading-relaxed text-slate-600">
-                      {item}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </aside>
+              <CompletenessMeter checks={qualityChecks} />
 
-            <ScrollReveal delayMs={130}>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {qualityChecks.map((item) => (
+                  <div
+                    key={item.label}
+                    className={`rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] ${
+                      item.done
+                        ? "border-[#c3ddd0] bg-[#e8f3ee] text-[#1b543f]"
+                        : "border-[#dedad0] bg-white text-[#596377]"
+                    }`}
+                  >
+                    {item.label}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-[#c4dce9] bg-[#e9f3f8] p-5">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#1a4f66]">
+                <Wand2 className="h-4 w-4" />
+                AI suggestions
+              </div>
+              <div className="mt-3 space-y-2.5">
+                {builderSuggestions.slice(0, 2).map((item) => (
+                  <div key={item} className="rounded-2xl border border-[#c4dce9] bg-white p-3 text-xs leading-relaxed text-[#414b5c]">
+                    {item}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </aside>
+
+          {/* Right Paper Editor Sheet */}
+          <ScrollReveal delayMs={100}>
             <section className="min-w-0 space-y-4">
               {showPrefillBanner && (
-                <div className="relative rounded-2xl border border-green-200 bg-green-50/95 p-4 text-sm">
+                <div className="relative rounded-2xl border border-[#c3ddd0] bg-[#e8f3ee] p-4 text-sm">
                   <button
                     onClick={() => setShowPrefillBanner(false)}
                     aria-label="Dismiss"
-                    className="absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-md text-green-700 hover:bg-green-100"
+                    className="absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-md text-[#1b543f] hover:bg-white/60"
                   >
                     ✕
                   </button>
 
                   <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-green-700">✓</div>
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold text-[#1b6349]">✓</div>
                     <div className="flex-1">
-                      <p className="text-sm font-semibold text-green-800">Resume imported — fields pre-filled.</p>
-                      <p className="mt-1 text-sm text-green-700">Review and edit below.</p>
+                      <p className="text-sm font-bold text-[#1b543f]">Resume imported — fields pre-filled.</p>
+                      <p className="mt-0.5 text-xs text-[#414b5c]">Review and edit below.</p>
                     </div>
                   </div>
                 </div>
@@ -1342,52 +1649,44 @@ function CreatePageContent() {
 
               {fileInput}
 
-              <div className="rounded-[30px] border border-slate-200 bg-white p-4 shadow-[0_24px_60px_-46px_rgba(15,23,42,0.24)] md:p-5">
-                <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">{currentStepMeta.title}</p>
-                    <p className="mt-2 text-sm text-slate-600">{currentStepMeta.helper}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {qualityChecks.map((item) => (
-                      <div key={item.label} className={`rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${item.done ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
-                        {item.label}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className={currentStep === "preview" ? "max-w-full overflow-x-hidden" : "app-panel max-w-full overflow-x-hidden rounded-[30px] p-4 md:p-6 lg:p-8"} key={uploadKey}>
+              <div
+                className={
+                  currentStep === "preview"
+                    ? "max-w-full overflow-x-clip rounded-3xl border border-[#dedad0] bg-white p-5 shadow-xs md:p-7"
+                    : "max-w-full overflow-x-clip rounded-3xl border border-[#dedad0] bg-white p-5 shadow-xs md:p-7 lg:p-8"
+                }
+                key={uploadKey}
+              >
                 {renderStep()}
               </div>
             </section>
-            </ScrollReveal>
-          </section>
+          </ScrollReveal>
+        </section>
       </main>
+
+      {currentStep !== "preview" && <LivePreviewSheet />}
 
       {uploading && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#181d27]/45 px-4"
           aria-live="polite"
           aria-busy="true"
         >
-          <div className="flex w-[calc(100vw-32px)] max-w-sm flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-7 shadow-2xl">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50">
-              <span className="inline-block animate-spin text-2xl text-indigo-600">⟳</span>
+          <div className="flex w-[calc(100vw-32px)] max-w-sm flex-col items-center gap-4 rounded-3xl border border-[#dedad0] bg-white px-6 py-7 shadow-2xl">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#eceffa]">
+              <span className="inline-block animate-spin text-2xl text-[#3e3bb8]">⟳</span>
             </div>
             <div className="text-center">
-              <p className="text-sm font-semibold text-slate-800">Importing your resume</p>
-              <p className="mt-1 text-sm text-slate-500 transition-all">{UPLOAD_MESSAGES[uploadMsgIdx]}</p>
+              <p className="text-sm font-bold text-[#181d27]">Importing your resume</p>
+              <p className="mt-1 text-sm text-[#414b5c] transition-all">{UPLOAD_MESSAGES[uploadMsgIdx]}</p>
             </div>
-            <div className="h-1 w-full overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full animate-[pulse_1.8s_ease-in-out_infinite] rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500" style={{ width: "60%" }} />
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#eae7df]">
+              <div className="h-full animate-[pulse_1.8s_ease-in-out_infinite] rounded-full bg-[#3e3bb8]" style={{ width: "60%" }} />
             </div>
           </div>
         </div>
       )}
 
-      {/* Roadmap / Coming Soon section removed per design — kept page focused on resume creation */}
       <SiteFooter />
     </div>
   );

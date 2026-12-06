@@ -26,7 +26,7 @@ A full-stack resume builder that uses OpenRouter free models to generate profess
 | Language | TypeScript |
 | Styling | Tailwind CSS |
 | State | Zustand |
-| AI | OpenRouter free models (`deepseek/deepseek-chat:free`, `qwen/qwen3-32b:free`, `meta-llama/llama-4-maverick:free`) |
+| AI | OpenRouter free models (`nvidia/nemotron-3.5-super-vl:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`, `openrouter/free` fallback) |
 | Rich Text | Tiptap |
 | PDF Export | Puppeteer / jsPDF / html2canvas |
 | DOCX Export | docx.js |
@@ -56,19 +56,19 @@ Create a `.env.local` file in the root:
 
 ```env
 OPENROUTER_API_KEY=your_openrouter_api_key_here
-OPENROUTER_MODEL=qwen/qwen3-32b:free
+OPENROUTER_MODEL=nvidia/nemotron-3.5-super-vl:free
 FEATURE_PREMIUM_TEMPLATES=off
 NEXT_PUBLIC_FEATURE_PREMIUM_TEMPLATES=off
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-OPENROUTER_ATS_MODEL=deepseek/deepseek-chat:free
-OPENROUTER_GAP_ANALYSIS_MODEL=deepseek/deepseek-chat:free
-OPENROUTER_RESUME_INTELLIGENCE_MODEL=deepseek/deepseek-chat:free
-OPENROUTER_CAREER_COPILOT_MODEL=qwen/qwen3-32b:free
-OPENROUTER_ROADMAP_MODEL=qwen/qwen3-32b:free
-OPENROUTER_INTERVIEW_MODEL=qwen/qwen3-32b:free
-OPENROUTER_FALLBACK_MODEL=meta-llama/llama-4-maverick:free
+OPENROUTER_ATS_MODEL=nvidia/nemotron-3.5-super-vl:free
+OPENROUTER_GAP_ANALYSIS_MODEL=nvidia/nemotron-3.5-super-vl:free
+OPENROUTER_RESUME_INTELLIGENCE_MODEL=nvidia/nemotron-3.5-super-vl:free
+OPENROUTER_CAREER_COPILOT_MODEL=nvidia/nemotron-3.5-super-vl:free
+OPENROUTER_ROADMAP_MODEL=nvidia/nemotron-3-ultra-550b-a55b:free
+OPENROUTER_INTERVIEW_MODEL=nvidia/nemotron-3-ultra-550b-a55b:free
+OPENROUTER_FALLBACK_MODEL=openrouter/free
 ```
 
 The app now routes ATS analysis, gap analysis, and resume intelligence through DeepSeek V3, general career copilot content through Qwen 3 32B, and falls back to Llama 4 Maverick if the primary request fails. You can still override each role-specific model in `.env.local` if you want to test a different free variant later.

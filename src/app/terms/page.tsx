@@ -91,14 +91,24 @@ export const metadata: Metadata = {
   description: "The terms that govern use of Career Readiness and its resume tools.",
 };
 
-function LegalSection({ title, items }: Section) {
+function slugify(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
+function LegalSection({ title, items, index }: Section & { index: number }) {
   return (
-    <section className="rounded-3xl border border-white/10 bg-slate-900/80 p-6 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.9)] sm:p-8">
-      <h2 className="text-2xl font-extrabold text-white">{title}</h2>
-      <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-300">
+    <section
+      id={slugify(title)}
+      className="scroll-mt-24 rounded-3xl border border-[#dedad0] bg-white p-6 shadow-xs sm:p-8"
+    >
+      <div className="flex items-baseline gap-3">
+        <span className="font-editorial text-sm font-bold text-[#596377]">0{index + 1}</span>
+        <h2 className="font-editorial text-2xl font-bold text-[#181d27]">{title}</h2>
+      </div>
+      <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[#414b5c]">
         {items.map((item) => (
           <li key={item} className="flex gap-3">
-            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
+            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3e3bb8]" />
             <span>{item}</span>
           </li>
         ))}
@@ -109,59 +119,76 @@ function LegalSection({ title, items }: Section) {
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen text-[#181d27]">
       <SiteHeader />
 
-      <section className="relative overflow-hidden bg-slate-950">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-32 -left-32 h-[560px] w-[560px] rounded-full bg-cyan-500/10 blur-3xl" />
-          <div className="absolute top-20 right-0 h-[360px] w-[360px] rounded-full bg-violet-500/10 blur-3xl" />
-        </div>
-        <div className="relative mx-auto max-w-5xl px-6 pb-14 pt-20 sm:pt-24">
-          <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-slate-900/80 px-4 py-1.5 text-xs font-semibold text-cyan-200 shadow-sm">
-            Terms of Service
-          </span>
-          <h1 className="max-w-3xl text-5xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-6xl">
-            Terms of use
-          </h1>
-          <p className="mt-6 max-w-2xl text-xl leading-relaxed text-slate-300">
-            These terms explain what the service does, what you are responsible for, and the limits that apply when
-            you use Career Readiness to create or analyze resumes.
-          </p>
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-[0_18px_48px_-34px_rgba(15,23,42,0.9)]">
-              <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">Review your output</p>
-              <p className="mt-2 text-sm leading-6 text-slate-300">AI suggestions should always be checked before you submit them.</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-[0_18px_48px_-34px_rgba(15,23,42,0.9)]">
-              <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">Use responsibly</p>
-              <p className="mt-2 text-sm leading-6 text-slate-300">Do not use the service to mislead employers or violate anyone&apos;s rights.</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-[0_18px_48px_-34px_rgba(15,23,42,0.9)]">
-              <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">Keep backups</p>
-              <p className="mt-2 text-sm leading-6 text-slate-300">Save your own copy of anything important before you rely on it elsewhere.</p>
-            </div>
-          </div>
-          <p className="mt-5 text-xs text-slate-400">Last updated {lastUpdated}</p>
-        </div>
-      </section>
-
-      <section className="px-6 pb-20">
-        <div className="mx-auto grid max-w-5xl gap-6">
-          {sections.map((section) => (
-            <LegalSection key={section.title} title={section.title} items={section.items} />
-          ))}
-          <div className="rounded-3xl border border-white/10 bg-slate-900 px-6 py-8 text-white shadow-[0_26px_70px_-34px_rgba(15,23,42,0.9)] sm:px-8">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-300">Short summary</p>
-            <p className="mt-3 max-w-3xl text-lg leading-8 text-slate-200">
-              You can use the app to build and improve your resume, but you are responsible for checking the results,
-              using the service lawfully, and making sure the content you submit is yours to share.
+      <main>
+        <section className="px-6 pt-10 pb-8 sm:pt-14">
+          <div className="mx-auto max-w-6xl px-6 pb-12 pt-14 sm:pt-18">
+            <span className="crp-badge inline-flex items-center gap-2">
+              Terms of Service
+            </span>
+            <h1 className="font-editorial mt-5 max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight text-[#181d27] sm:text-5xl">
+              Terms of use
+            </h1>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#414b5c]">
+              These terms explain what the service does, what you are responsible for, and the limits that apply when
+              you use Career Readiness to create or analyze resumes.
             </p>
+            <div className="mt-8 grid divide-y divide-[#dedad0] overflow-hidden rounded-3xl border border-[#dedad0] bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="bg-[#eceffa]/75 p-5">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#2c3275]">Review your output</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#414b5c]">AI suggestions should always be checked before you submit them.</p>
+              </div>
+              <div className="bg-[#f8efea]/75 p-5">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#733724]">Use responsibly</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#414b5c]">Do not use the service to mislead employers or violate anyone&apos;s rights.</p>
+              </div>
+              <div className="bg-[#e8f3ee]/75 p-5">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#1b543f]">Keep backups</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#414b5c]">Save your own copy of anything important before you rely on it elsewhere.</p>
+              </div>
+            </div>
+            <p className="mt-4 text-xs font-semibold text-[#596377]">Last updated {lastUpdated}</p>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section className="px-6 py-12 sm:py-16">
+          <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[240px_1fr] lg:items-start">
+            {/* Sticky Editorial Contents Rail */}
+            <nav aria-label="Terms sections" className="hidden rounded-3xl border border-[#dedad0] bg-[#f2f0ea] p-4 lg:sticky lg:top-24 lg:block">
+              <ul className="space-y-1.5 text-xs font-semibold text-[#414b5c]">
+                {sections.map((section, idx) => (
+                  <li key={section.title}>
+                    <a
+                      href={`#${slugify(section.title)}`}
+                      className="flex items-center gap-2 rounded-xl px-2.5 py-2 transition hover:bg-white hover:text-[#181d27]"
+                    >
+                      <span className="font-editorial text-[11px] font-bold text-[#596377]">0{idx + 1}</span>
+                      <span>{section.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="grid gap-5">
+              {sections.map((section, index) => (
+                <LegalSection key={section.title} title={section.title} items={section.items} index={index} />
+              ))}
+              <div className="rounded-3xl border border-[#cfd7f0] bg-[#eceffa] px-6 py-7 text-[#181d27] sm:px-8">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2c3275]">Short summary</p>
+                <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#414b5c] sm:text-lg">
+                  You can use the app to build and improve your resume, but you are responsible for checking the results,
+                  using the service lawfully, and making sure the content you submit is yours to share.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
 
       <SiteFooter />
-    </main>
+    </div>
   );
 }

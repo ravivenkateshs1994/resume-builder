@@ -1,48 +1,47 @@
 import type { ModelId, ModelMetadata } from "./types";
 
 export const MODEL_REGISTRY: Readonly<Record<ModelId, ModelMetadata>> = {
-  "qwen/qwen3-235b-a22b-2507": {
-    id: "qwen/qwen3-235b-a22b-2507",
-    label: "Qwen3 235B A22B",
+  "nvidia/nemotron-3.5-super-vl:free": {
+    id: "nvidia/nemotron-3.5-super-vl:free",
+    label: "Nemotron 3.5 Super VL (free)",
     capabilities: ["text", "json", "vision", "streaming"],
-    contextWindow: 32768,
+    contextWindow: 1000000,
     supportsStreaming: true,
     supportsJsonMode: true,
   },
-  "qwen/qwen3-32b": {
-    id: "qwen/qwen3-32b",
-    label: "Qwen3 32B",
-    capabilities: ["text", "json", "streaming"],
-    contextWindow: 32768,
+  "google/gemma-4-31b-it:free": {
+    id: "google/gemma-4-31b-it:free",
+    label: "Gemma 4 31B (free)",
+    capabilities: ["text", "json", "vision", "streaming"],
+    contextWindow: 262144,
     supportsStreaming: true,
     supportsJsonMode: true,
   },
-  "deepseek/deepseek-chat": {
-    id: "deepseek/deepseek-chat",
-    label: "DeepSeek Chat V3",
-    capabilities: ["text", "json", "streaming"],
-    contextWindow: 65536,
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
+    id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    label: "Nemotron 3 Nano Omni (free)",
+    capabilities: ["text", "json", "vision", "reasoning", "streaming"],
+    contextWindow: 262144,
     supportsStreaming: true,
     supportsJsonMode: true,
   },
-  "deepseek/deepseek-r1": {
-    id: "deepseek/deepseek-r1",
-    label: "DeepSeek R1",
+  "nvidia/nemotron-3-ultra-550b-a55b:free": {
+    id: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    label: "Nemotron 3 Ultra 550B (free)",
     capabilities: ["text", "json", "reasoning", "streaming"],
-    contextWindow: 65536,
+    contextWindow: 262144,
     supportsStreaming: true,
     supportsJsonMode: false,
   },
-  "meta-llama/llama-4-maverick": {
-    id: "meta-llama/llama-4-maverick",
-    label: "Llama 4 Maverick",
-    capabilities: ["text", "vision", "streaming"],
+  "openrouter/free": {
+    id: "openrouter/free",
+    label: "OpenRouter Free Router",
+    capabilities: ["text", "json", "vision", "streaming"],
     contextWindow: 131072,
     supportsStreaming: true,
-    supportsJsonMode: false,
+    supportsJsonMode: true,
   },
 } as const;
-
 export function getModelMetadata(id: ModelId): ModelMetadata {
   const meta = MODEL_REGISTRY[id];
   if (!meta) throw new Error(`Model not found in registry: "${id}"`);

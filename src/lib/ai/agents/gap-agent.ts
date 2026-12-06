@@ -53,7 +53,7 @@ export const gapAgent: Agent<GapAgentInput, GapAgentOutput> = {
   name: "GapAgent",
   task: "gapAnalysis",
   description:
-    "Extracts job requirements from a job description then performs deep gap analysis against the candidate's skill profile using DeepSeek-R1.",
+    "Extracts job requirements from a job description then performs deep gap analysis against the candidate's skill profile using Nemotron 3 Ultra.",
 
   async run(input: GapAgentInput): Promise<AgentResult<GapAgentOutput>> {
     const modelUsed = resolveModel("gapAnalysis");

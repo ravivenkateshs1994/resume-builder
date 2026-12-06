@@ -2,7 +2,7 @@
  * ATSAnalysisAgent
  *
  * Scores a resume against a job description for ATS (Applicant Tracking System)
- * compatibility using generateObject + DeepSeek R1.
+ * compatibility using generateObject + Nemotron 3 Ultra.
  *
  * Server-only. Never import from client components.
  */

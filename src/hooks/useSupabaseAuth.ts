@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useResumeStore } from "@/store/resumeStore";
 
 export function useSupabaseAuth() {
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -60,6 +61,13 @@ export function useSupabaseAuth() {
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
+    // The autosaved draft belongs to the person who just left; don't leave it on a shared device.
+    try {
+      useResumeStore.getState().reset();
+      useResumeStore.persist.clearStorage();
+    } catch {
+      // ignore storage errors
+    }
     try {
       // If user is on dashboard, redirect them to home after sign out
       if (typeof window !== "undefined" && window.location.pathname.startsWith("/dashboard")) {

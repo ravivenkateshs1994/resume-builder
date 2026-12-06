@@ -17,7 +17,6 @@ import {
   GraduationCap,
   Loader2,
   PlayCircle,
-  Eye,
   ShieldCheck,
   Sparkles,
   Trophy,
@@ -33,6 +32,7 @@ import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 import Link from "next/link";
 import { AuthGateCard } from "@/components/AuthGateCard";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { ScoreBar, ScoreRing } from "@/components/ui/ScoreViz";
 
 // Types
 
@@ -154,9 +154,9 @@ const resourceIcon: Record<LearningResource["type"], LucideIcon> = {
 };
 
 const importanceColor: Record<string, string> = {
-  high: "bg-red-100 text-red-700 border-red-200",
-  medium: "bg-amber-100 text-amber-700 border-amber-200",
-  low: "bg-slate-100 text-slate-600 border-slate-200",
+  high: "bg-[#f8efea] text-[#733724] border-[#e5cfc2]",
+  medium: "bg-[#faf4e4] text-[#664e14] border-[#e6d7b3]",
+  low: "bg-[#f2f0ea] text-[#414b5c] border-[#dedad0]",
 };
 
 const categoryIcon: Record<string, LucideIcon> = {
@@ -205,17 +205,6 @@ export default function AnalysisWorkspacePage() {
   const hasActiveResume = Boolean(activeResumeData && (activeResumeData.personalInfo?.fullName || activeResumeData.skills?.length));
   const usingUploadedResume = Boolean(uploadedResume);
   const roleForSampleJD = activeResumeData?.targetRole || activeResumeData?.personalInfo?.jobTitle || resumeData.targetRole || resumeData.personalInfo?.jobTitle || DEFAULT_SAMPLE_ROLE;
-
-  if (authReady && !isLoggedIn) {
-    return (
-      <div className="crp-shell flex min-h-[calc(100vh-140px)] items-center justify-center overflow-x-hidden px-4 py-8 text-sm md:text-base sm:px-6">
-        <AuthGateCard
-          title="Sign in to analyze gaps"
-          description="This workspace uses your saved resume data to generate a role-specific breakdown. Sign in to continue."
-        />
-      </div>
-    );
-  }
 
   // Load saved resumes for users who are signed in so they can pick one for analysis
   useEffect(() => {
@@ -541,26 +530,39 @@ export default function AnalysisWorkspacePage() {
 
   // previously-supported cloud history restore/delete functions removed
 
+  if (authReady && !isLoggedIn) {
+    return (
+      <div className="crp-shell flex min-h-[calc(100vh-140px)] items-center justify-center overflow-x-hidden bg-[#faf9f6] px-4 py-8 text-sm sm:px-6 md:text-base">
+        <AuthGateCard
+          sample="report"
+          title="Sign in to analyze gaps"
+          description="This workspace uses your saved resume data to generate a role-specific breakdown. Sign in to continue."
+        />
+      </div>
+    );
+  }
+
   return (
-    <main className="crp-shell min-h-screen overflow-x-hidden text-sm md:text-base">
+    <main className="crp-shell min-h-screen overflow-x-hidden bg-[#faf9f6] text-sm text-[#181d27] md:text-base">
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {statusAnnouncement}
       </div>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pb-24 pt-12 sm:px-6 lg:pt-16">
-        <ScrollReveal delayMs={40}>
-          <section className="crp-panel relative overflow-hidden p-6 md:p-8 lg:p-10">
-            <div className="grid gap-8 xl:grid-cols-[1.02fr_0.98fr] xl:items-start">
-              <div>
+      {/* ── Architectural Workspace Masthead + Live Context Ledger ─────────── */}
+      <section className="border-b border-[#dedad0] bg-[#faf9f6]">
+        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:py-12">
+          <ScrollReveal delayMs={40}>
+            <div className="grid gap-8 xl:grid-cols-12 xl:items-end">
+              <div className="xl:col-span-7">
                 <span className="crp-badge">Analysis Workspace</span>
-                <h1 className="mt-4 max-w-4xl text-4xl font-black tracking-tight text-slate-100 sm:text-5xl lg:text-6xl lg:leading-[1.02]">
+                <h1 className="font-editorial mt-4 max-w-3xl text-3xl font-bold leading-[1.08] tracking-tight text-[#181d27] sm:text-5xl">
                   Analyze the role gap before rewriting your resume.
                 </h1>
-                <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 md:text-lg">
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#414b5c]">
                   Upload your resume, paste the target job description, and get a focused read on missing skills, weak proof points, and the next edits worth making.
                 </p>
 
-                <div className="mt-8 flex flex-wrap gap-2">
+                <div className="mt-6 flex flex-wrap gap-2">
                   {[
                     hasActiveResume ? "Resume loaded" : "Resume required",
                     jobDescription.trim() ? "Job description ready" : "Paste target role",
@@ -568,7 +570,7 @@ export default function AnalysisWorkspacePage() {
                   ].map((item) => (
                     <span
                       key={item}
-                      className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-300"
+                      className="rounded-full border border-[#c3ddd0] bg-[#e8f3ee] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-[#1b543f]"
                     >
                       {item}
                     </span>
@@ -576,101 +578,103 @@ export default function AnalysisWorkspacePage() {
                 </div>
               </div>
 
-              <div className="rounded-[30px] border border-slate-200 bg-slate-950 p-5 text-white shadow-[0_34px_80px_-46px_rgba(15,23,42,0.68)] md:p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200">Workspace status</p>
-                    <h2 className="mt-2 text-2xl font-bold tracking-tight">Live analysis context</h2>
-                  </div>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-cyan-100">
-                    <Sparkles className="h-5 w-5" />
-                  </div>
-                </div>
-
-                <div className="mt-6 space-y-4">
-                  <div className="rounded-[24px] border border-white/10 bg-white/5 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Resume source</p>
-                    <p className="mt-2 text-lg font-semibold text-white">
-                      {hasActiveResume
-                        ? usingUploadedResume
-                          ? uploadedResume?.resumeData?.personalInfo?.fullName || uploadedResume?.label || "Uploaded resume"
-                          : resumeData.personalInfo.fullName || "In-app resume"
-                        : "No resume selected"}
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-300">
-                      {hasActiveResume
-                        ? "The current resume will be compared against the role requirements below."
-                        : "Upload a PDF or DOCX, or use the current in-app draft before running analysis."}
-                    </p>
-                  </div>
-
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    {[
-                      { label: "Input quality", value: jobDescription.trim() ? "Ready" : "Waiting" },
-                      { label: "Resume state", value: hasActiveResume ? "Loaded" : "Missing" },
-                      { label: "Output", value: result ? "Generated" : "Pending" },
-                    ].map((item, index) => (
-                      <div
-                        key={item.label}
-                        className="crp-story-card rounded-[22px] border border-white/10 bg-white/5 p-3"
-                        style={{ animationDelay: `${index * 110}ms` }}
-                      >
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">{item.label}</p>
-                        <p className="mt-2 text-sm font-semibold text-white">{item.value}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="rounded-[24px] border border-emerald-400/15 bg-emerald-400/10 p-4">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-emerald-200">
-                      <ShieldCheck className="h-4 w-4" />
-                      Sharper inputs create sharper results
+              <div className="xl:col-span-5">
+                <div className="overflow-hidden rounded-3xl border border-[#cfd7f0] bg-white shadow-xs">
+                  <div className="flex items-center justify-between gap-3 border-b border-[#cfd7f0] bg-[#eceffa] px-5 py-3.5">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#2c3275]">Workspace status</p>
+                      <h2 className="font-editorial mt-0.5 text-xl font-bold tracking-tight text-[#181d27]">Live analysis context</h2>
                     </div>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                      Paste the full job description whenever possible so the analyzer can compare vocabulary, scope, and expected outcomes more accurately.
-                    </p>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#cfd7f0] bg-white text-[#2c3275]">
+                      <Sparkles className="h-4 w-4" />
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-[#e2dfd7]">
+                    <div className="p-4">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#596377]">Resume source</p>
+                      <p className="mt-1 text-sm font-bold text-[#181d27]">
+                        {hasActiveResume
+                          ? usingUploadedResume
+                            ? uploadedResume?.resumeData?.personalInfo?.fullName || uploadedResume?.label || "Uploaded resume"
+                            : resumeData.personalInfo.fullName || "In-app resume"
+                          : "No resume selected"}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#414b5c]">
+                        {hasActiveResume
+                          ? "The current resume will be compared against the role requirements below."
+                          : "Upload a PDF or DOCX, or use the current in-app draft before running analysis."}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-3 divide-x divide-[#e2dfd7] bg-[#faf9f6]">
+                      {[
+                        { label: "Input quality", value: jobDescription.trim() ? "Ready" : "Waiting" },
+                        { label: "Resume state", value: hasActiveResume ? "Loaded" : "Missing" },
+                        { label: "Output", value: result ? "Generated" : "Pending" },
+                      ].map((item) => (
+                        <div key={item.label} className="p-3">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#596377]">{item.label}</p>
+                          <p className="mt-1 text-xs font-bold text-[#181d27] sm:text-sm">{item.value}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="bg-[#e8f3ee] p-4">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#1b543f]">
+                        <ShieldCheck className="h-4 w-4" />
+                        Sharper inputs create sharper results
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-[#414b5c]">
+                        Paste the full job description whenever possible so the analyzer can compare vocabulary, scope, and expected outcomes more accurately.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </section>
-        </ScrollReveal>
+          </ScrollReveal>
+        </div>
+      </section>
 
-        <ScrollReveal delayMs={90}>
-          <section className="crp-panel p-4 md:p-6">
-            <div className="grid gap-5 xl:grid-cols-[0.92fr_1.08fr] xl:items-start">
-              <div className="space-y-4 rounded-[30px] border border-white/8 bg-white/3 p-5 md:p-6">
-                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pb-24 pt-8 sm:px-6">
+        {/* ── Dual-Pane Input & Execution Desk ────────────────────────────── */}
+        <ScrollReveal delayMs={80}>
+          <section className="overflow-hidden rounded-3xl border border-[#dedad0] bg-white shadow-[0_18px_48px_-32px_rgba(24,29,39,0.1)]">
+            <div className="grid divide-y divide-[#dedad0] xl:grid-cols-[1.15fr_0.85fr] xl:divide-x xl:divide-y-0">
+              {/* Left Input Sheet */}
+              <div className="space-y-5 p-5 md:p-7">
+                <div className="flex flex-col gap-3 rounded-2xl border border-[#dedad0] bg-[#faf9f6] p-4 md:flex-row md:items-center md:justify-between">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Resume source</p>
-                    <div className="mt-2 flex items-center gap-2">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#596377]">Resume source</p>
+                    <div className="mt-1.5 flex items-center gap-2">
                       {hasActiveResume ? (
-                        <div className="flex min-w-0 items-center gap-2 text-slate-100 font-medium">
-                          <div className="rounded-md border border-white/10 bg-white/10 p-1.5">
-                            <FileText className="h-4 w-4 text-cyan-200" />
+                        <div className="flex min-w-0 items-center gap-2 font-semibold text-[#181d27]">
+                          <div className="rounded-lg border border-[#cfd7f0] bg-[#eceffa] p-1.5">
+                            <FileText className="h-4 w-4 text-[#2c3275]" />
                           </div>
-                          <span className="truncate max-w-[220px] sm:max-w-[440px]">
+                          <span className="max-w-[220px] truncate sm:max-w-[440px]">
                             {usingUploadedResume
                               ? uploadedResume?.resumeData?.personalInfo?.fullName || uploadedResume?.label || "Uploaded Resume"
                               : resumeData.personalInfo.fullName || "In-app Resume"}
                           </span>
                         </div>
                       ) : (
-                        <p className="text-sm font-bold uppercase tracking-tight text-slate-300">No resume selected</p>
+                        <p className="text-sm font-bold uppercase tracking-tight text-[#596377]">No resume selected</p>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
                       onClick={openResumePicker}
                       disabled={resumeUploading || analyzing}
-                      className={`inline-flex items-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-all ${
+                      className={
                         hasActiveResume
-                          ? "border border-white/10 bg-white/5 px-4 text-cyan-100 shadow-sm hover:border-white/20 hover:text-white"
-                          : "bg-cyan-600 px-4 text-white shadow-md hover:bg-cyan-500"
-                      } disabled:opacity-50`}
+                          ? "crp-btn-secondary py-2 px-4 text-xs sm:text-sm disabled:opacity-50"
+                          : "crp-btn-primary py-2 px-4 text-xs sm:text-sm disabled:opacity-50"
+                      }
                     >
                       {resumeUploading ? (
                         <>
@@ -694,7 +698,7 @@ export default function AnalysisWorkspacePage() {
                           setGapStatus({});
                           setExpandedResources({});
                         }}
-                        className="text-xs font-semibold text-slate-300 transition-colors hover:text-slate-100"
+                        className="text-xs font-semibold text-[#3e3bb8] transition-colors hover:underline"
                       >
                         Use app draft
                       </button>
@@ -707,114 +711,31 @@ export default function AnalysisWorkspacePage() {
                           onClick={() => setShowSavedList((s) => !s)}
                           aria-haspopup="menu"
                           aria-expanded={showSavedList}
-                          className="ml-2 inline-flex items-center gap-2 rounded-md border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-cyan-300"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#dedad0] bg-white px-3 py-2 text-xs font-semibold text-[#181d27] hover:bg-[#eceffa]"
                         >
                           Saved resumes
-                          <ChevronDown className="h-4 w-4 text-slate-300" />
+                          <ChevronDown className="h-3.5 w-3.5 text-[#596377]" />
                         </button>
 
                         {showSavedList && (
                           isMobileView ? (
-                            <div className="z-50 mt-2 w-full max-h-[60vh] overflow-auto rounded-lg border border-white/10 bg-slate-900 p-3 text-sm text-slate-200 shadow-lg">
-                                <div className="mb-3 flex items-center justify-between gap-3">
-                                  <div className="flex items-center gap-2">
-                                    <h4 className="text-sm font-semibold">Saved resumes</h4>
-                                    <span className="text-xs text-slate-500">{savedResumes?.length ?? 0}</span>
-                                  </div>
-                                  <input
-                                    aria-label="Filter saved resumes"
-                                    placeholder="Filter by name or title"
-                                    value={savedFilter}
-                                    onChange={(e) => setSavedFilter(e.target.value)}
-                                    className="ml-2 w-44 rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-700"
-                                  />
-                                </div>
-
-                                {loadingSavedResumes ? (
-                                  <div className="py-4 text-center text-slate-500">Loading saved resumes...</div>
-                                ) : savedResumes && savedResumes.length ? (
-                                  <div className="space-y-2">
-                                    {savedResumes
-                                      .filter((r) => {
-                                        const q = savedFilter.trim().toLowerCase();
-                                        if (!q) return true;
-                                        const name = (r.title || r.resumeData.personalInfo?.fullName || "").toLowerCase();
-                                        const job = (r.resumeData.personalInfo?.jobTitle || "").toLowerCase();
-                                        const skills = (r.resumeData.skills || []).join(" ").toLowerCase();
-                                        return name.includes(q) || job.includes(q) || skills.includes(q);
-                                      })
-                                      .map((r) => {
-                                        const displayName = r.title || r.resumeData.personalInfo?.fullName || r.id;
-                                        const jobTitle = r.resumeData.personalInfo?.jobTitle || "";
-                                        const initials = (displayName || "")
-                                          .split(" ")
-                                          .filter(Boolean)
-                                          .slice(0, 2)
-                                          .map((s) => s[0]?.toUpperCase())
-                                          .join("") || "—";
-                                        return (
-                                          <div key={r.id} className="flex items-start gap-3 rounded-lg border p-3 hover:shadow-md hover:border-indigo-200">
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-700 font-semibold">{initials}</div>
-                                            <div className="min-w-0 flex-1">
-                                              <div className="flex items-start justify-between gap-3">
-                                                <div className="min-w-0">
-                                                  <div className="font-semibold truncate">{displayName}</div>
-                                                  <div className="text-xs text-slate-500 truncate">{jobTitle}</div>
-                                                </div>
-                                                <div className="text-xs text-slate-400">{new Date(r.createdAt).toLocaleDateString()}</div>
-                                              </div>
-
-                                              <div className="mt-2 flex flex-wrap items-center gap-2">
-                                                {(r.resumeData.skills ?? []).length > 0 && (
-                                                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{(r.resumeData.skills || []).length} skills</span>
-                                                )}
-                                                {r.resumeData.template?.id && (
-                                                  <span className="rounded-full border border-slate-200 bg-white/90 px-2 py-0.5 text-xs text-slate-600">{r.resumeData.template?.name ?? r.resumeData.template?.id}</span>
-                                                )}
-                                              </div>
-                                            </div>
-
-                                            <div className="flex flex-col items-end gap-2">
-                                              <button
-                                                type="button"
-                                                onClick={() => {
-                                                  selectSavedResume(r);
-                                                }}
-                                                className="crp-btn-primary px-3 py-1 text-xs"
-                                              >
-                                                Use
-                                              </button>
-                                            </div>
-                                          </div>
-                                        );
-                                      })}
-                                  </div>
-                                ) : (
-                                  <div className="py-4 text-slate-500">No saved resumes available.</div>
-                                )}
-
-                                <div className="mt-3 flex justify-end">
-                                  <button onClick={() => setShowSavedList(false)} className="rounded-md px-3 py-1 text-sm text-slate-600 hover:bg-slate-100">Close</button>
-                                </div>
-                              </div>
-                          ) : (
-                            <div className="absolute right-0 z-50 mt-2 w-96 max-h-[60vh] overflow-auto rounded-lg border border-white/10 bg-slate-900 p-3 text-sm text-slate-200 shadow-lg">
+                            <div className="z-50 mt-2 max-h-[60vh] w-full overflow-auto rounded-2xl border border-[#dedad0] bg-white p-3 text-sm text-[#181d27] shadow-xl">
                               <div className="mb-3 flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-2">
-                                  <h4 className="text-sm font-semibold">Saved resumes</h4>
-                                  <span className="text-xs text-slate-500">{savedResumes?.length ?? 0}</span>
+                                  <h4 className="text-sm font-bold">Saved resumes</h4>
+                                  <span className="text-xs text-[#596377]">{savedResumes?.length ?? 0}</span>
                                 </div>
                                 <input
                                   aria-label="Filter saved resumes"
                                   placeholder="Filter by name or title"
                                   value={savedFilter}
                                   onChange={(e) => setSavedFilter(e.target.value)}
-                                  className="ml-2 w-44 rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-700"
+                                  className="ml-2 w-44 rounded-lg border border-[#cbc7bc] bg-white px-2.5 py-1 text-xs text-[#181d27]"
                                 />
                               </div>
 
                               {loadingSavedResumes ? (
-                                <div className="py-4 text-center text-slate-500">Loading saved resumes...</div>
+                                <div className="py-4 text-center text-[#596377]">Loading saved resumes...</div>
                               ) : savedResumes && savedResumes.length ? (
                                 <div className="space-y-2">
                                   {savedResumes
@@ -836,23 +757,23 @@ export default function AnalysisWorkspacePage() {
                                         .map((s) => s[0]?.toUpperCase())
                                         .join("") || "—";
                                       return (
-                                        <div key={r.id} className="flex items-start gap-3 rounded-lg border p-3 hover:shadow-md hover:border-indigo-200">
-                                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-700 font-semibold">{initials}</div>
+                                        <div key={r.id} className="flex items-start gap-3 rounded-xl border border-[#dedad0] bg-[#faf9f6] p-3 hover:border-[#cfd7f0] hover:bg-[#eceffa]/40">
+                                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#eceffa] font-bold text-[#2c3275]">{initials}</div>
                                           <div className="min-w-0 flex-1">
                                             <div className="flex items-start justify-between gap-3">
                                               <div className="min-w-0">
-                                                <div className="font-semibold truncate">{displayName}</div>
-                                                <div className="text-xs text-slate-500 truncate">{jobTitle}</div>
+                                                <div className="truncate font-semibold text-[#181d27]">{displayName}</div>
+                                                <div className="truncate text-xs text-[#596377]">{jobTitle}</div>
                                               </div>
-                                              <div className="text-xs text-slate-400">{new Date(r.createdAt).toLocaleDateString()}</div>
+                                              <div className="text-xs text-[#596377]">{new Date(r.createdAt).toLocaleDateString()}</div>
                                             </div>
 
                                             <div className="mt-2 flex flex-wrap items-center gap-2">
                                               {(r.resumeData.skills ?? []).length > 0 && (
-                                                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{(r.resumeData.skills || []).length} skills</span>
+                                                <span className="rounded-full bg-[#e8f3ee] px-2 py-0.5 text-xs font-medium text-[#1b543f]">{(r.resumeData.skills || []).length} skills</span>
                                               )}
                                               {r.resumeData.template?.id && (
-                                                <span className="rounded-full border border-slate-200 bg-white/90 px-2 py-0.5 text-xs text-slate-600">{r.resumeData.template?.name ?? r.resumeData.template?.id}</span>
+                                                <span className="rounded-full border border-[#dedad0] bg-white px-2 py-0.5 text-xs text-[#414b5c]">{r.resumeData.template?.name ?? r.resumeData.template?.id}</span>
                                               )}
                                             </div>
                                           </div>
@@ -873,7 +794,90 @@ export default function AnalysisWorkspacePage() {
                                     })}
                                 </div>
                               ) : (
-                                <div className="py-4 text-slate-500">No saved resumes available.</div>
+                                <div className="py-4 text-[#596377]">No saved resumes available.</div>
+                              )}
+
+                              <div className="mt-3 flex justify-end">
+                                <button onClick={() => setShowSavedList(false)} className="rounded-md px-3 py-1 text-sm text-[#414b5c] hover:bg-[#f2f0ea]">Close</button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="absolute right-0 z-50 mt-2 max-h-[60vh] w-96 overflow-auto rounded-2xl border border-[#dedad0] bg-white p-3 text-sm text-[#181d27] shadow-xl">
+                              <div className="mb-3 flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-2">
+                                  <h4 className="text-sm font-bold">Saved resumes</h4>
+                                  <span className="text-xs text-[#596377]">{savedResumes?.length ?? 0}</span>
+                                </div>
+                                <input
+                                  aria-label="Filter saved resumes"
+                                  placeholder="Filter by name or title"
+                                  value={savedFilter}
+                                  onChange={(e) => setSavedFilter(e.target.value)}
+                                  className="ml-2 w-44 rounded-lg border border-[#cbc7bc] bg-white px-2.5 py-1 text-xs text-[#181d27]"
+                                />
+                              </div>
+
+                              {loadingSavedResumes ? (
+                                <div className="py-4 text-center text-[#596377]">Loading saved resumes...</div>
+                              ) : savedResumes && savedResumes.length ? (
+                                <div className="space-y-2">
+                                  {savedResumes
+                                    .filter((r) => {
+                                      const q = savedFilter.trim().toLowerCase();
+                                      if (!q) return true;
+                                      const name = (r.title || r.resumeData.personalInfo?.fullName || "").toLowerCase();
+                                      const job = (r.resumeData.personalInfo?.jobTitle || "").toLowerCase();
+                                      const skills = (r.resumeData.skills || []).join(" ").toLowerCase();
+                                      return name.includes(q) || job.includes(q) || skills.includes(q);
+                                    })
+                                    .map((r) => {
+                                      const displayName = r.title || r.resumeData.personalInfo?.fullName || r.id;
+                                      const jobTitle = r.resumeData.personalInfo?.jobTitle || "";
+                                      const initials = (displayName || "")
+                                        .split(" ")
+                                        .filter(Boolean)
+                                        .slice(0, 2)
+                                        .map((s) => s[0]?.toUpperCase())
+                                        .join("") || "—";
+                                      return (
+                                        <div key={r.id} className="flex items-start gap-3 rounded-xl border border-[#dedad0] bg-[#faf9f6] p-3 hover:border-[#cfd7f0] hover:bg-[#eceffa]/40">
+                                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#eceffa] font-bold text-[#2c3275]">{initials}</div>
+                                          <div className="min-w-0 flex-1">
+                                            <div className="flex items-start justify-between gap-3">
+                                              <div className="min-w-0">
+                                                <div className="truncate font-semibold text-[#181d27]">{displayName}</div>
+                                                <div className="truncate text-xs text-[#596377]">{jobTitle}</div>
+                                              </div>
+                                              <div className="text-xs text-[#596377]">{new Date(r.createdAt).toLocaleDateString()}</div>
+                                            </div>
+
+                                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                                              {(r.resumeData.skills ?? []).length > 0 && (
+                                                <span className="rounded-full bg-[#e8f3ee] px-2 py-0.5 text-xs font-medium text-[#1b543f]">{(r.resumeData.skills || []).length} skills</span>
+                                              )}
+                                              {r.resumeData.template?.id && (
+                                                <span className="rounded-full border border-[#dedad0] bg-white px-2 py-0.5 text-xs text-[#414b5c]">{r.resumeData.template?.name ?? r.resumeData.template?.id}</span>
+                                              )}
+                                            </div>
+                                          </div>
+
+                                          <div className="flex flex-col items-end gap-2">
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                selectSavedResume(r);
+                                              }}
+                                              className="crp-btn-primary px-3 py-1 text-xs"
+                                            >
+                                              Use
+                                            </button>
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                </div>
+                              ) : (
+                                <div className="py-4 text-[#596377]">No saved resumes available.</div>
                               )}
                             </div>
                           )
@@ -881,48 +885,48 @@ export default function AnalysisWorkspacePage() {
                       </div>
                     )}
                     {previewOpen && previewResume && (
-                      <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/40 p-4">
-                        <div className="max-h-[90vh] w-full max-w-3xl overflow-auto rounded-2xl bg-white p-6 text-slate-900 shadow-2xl">
+                      <div className="fixed inset-0 z-60 flex items-center justify-center bg-[#181d27]/40 p-4">
+                        <div className="max-h-[90vh] w-full max-w-3xl overflow-auto rounded-3xl border border-[#dedad0] bg-white p-6 text-[#181d27] shadow-2xl">
                           <div className="flex items-start justify-between gap-3">
                             <div>
-                              <h3 className="text-lg font-bold">{previewResume.title || previewResume.resumeData.personalInfo?.fullName || "Saved resume"}</h3>
-                              <div className="text-xs text-slate-500">{new Date(previewResume.createdAt).toLocaleString()}</div>
+                              <h3 className="font-editorial text-xl font-bold">{previewResume.title || previewResume.resumeData.personalInfo?.fullName || "Saved resume"}</h3>
+                              <div className="text-xs text-[#596377]">{new Date(previewResume.createdAt).toLocaleString()}</div>
                             </div>
                             <div className="flex gap-2">
-                              <button onClick={() => setPreviewOpen(false)} className="rounded-md px-3 py-1 text-sm text-slate-600 hover:bg-slate-100">Close</button>
+                              <button onClick={() => setPreviewOpen(false)} className="rounded-md px-3 py-1 text-sm text-[#414b5c] hover:bg-[#f2f0ea]">Close</button>
                             </div>
                           </div>
 
                           <div className="mt-4 grid gap-4 sm:grid-cols-2">
                             <div>
-                              <p className="text-xs font-semibold uppercase text-slate-500">Summary</p>
-                              <p className="mt-1 text-sm text-slate-700">{previewResume.resumeData.summary || "No summary available."}</p>
+                              <p className="text-xs font-bold uppercase text-[#596377]">Summary</p>
+                              <p className="mt-1 text-sm text-[#414b5c]">{previewResume.resumeData.summary || "No summary available."}</p>
 
-                              <p className="mt-3 text-xs font-semibold uppercase text-slate-500">Skills</p>
+                              <p className="mt-3 text-xs font-bold uppercase text-[#596377]">Skills</p>
                               <div className="mt-2 flex flex-wrap gap-2">
                                 {previewResume.resumeData.skills?.length ? (
                                   previewResume.resumeData.skills.slice(0, 18).map((s) => (
-                                    <span key={s} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{s}</span>
+                                    <span key={s} className="rounded-full bg-[#eceffa] px-2.5 py-0.5 text-xs font-medium text-[#2c3275]">{s}</span>
                                   ))
                                 ) : (
-                                  <p className="text-sm text-slate-500">No skills listed.</p>
+                                  <p className="text-sm text-[#596377]">No skills listed.</p>
                                 )}
                               </div>
                             </div>
 
                             <div>
-                              <p className="text-xs font-semibold uppercase text-slate-500">Experience (preview)</p>
+                              <p className="text-xs font-bold uppercase text-[#596377]">Experience (preview)</p>
                               <div className="mt-2 space-y-3">
                                 {previewResume.resumeData.workExperience?.length ? (
                                   previewResume.resumeData.workExperience.slice(0, 3).map((we) => (
-                                    <div key={we.id} className="text-sm text-slate-700">
-                                      <div className="font-semibold">{we.title} {we.company ? `— ${we.company}` : ""}</div>
-                                      <div className="text-xs text-slate-500">{we.startDate} — {we.endDate}</div>
-                                      {we.description && <div className="mt-1 text-sm text-slate-700 line-clamp-3">{we.description}</div>}
+                                    <div key={we.id} className="text-sm text-[#414b5c]">
+                                      <div className="font-semibold text-[#181d27]">{we.title} {we.company ? `— ${we.company}` : ""}</div>
+                                      <div className="text-xs text-[#596377]">{we.startDate} — {we.endDate}</div>
+                                      {we.description && <div className="mt-1 line-clamp-3 text-sm text-[#414b5c]">{we.description}</div>}
                                     </div>
                                   ))
                                 ) : (
-                                  <p className="text-sm text-slate-500">No experience entries.</p>
+                                  <p className="text-sm text-[#596377]">No experience entries.</p>
                                 )}
                               </div>
                             </div>
@@ -935,11 +939,11 @@ export default function AnalysisWorkspacePage() {
                                 setPreviewOpen(false);
                                 setShowSavedList(false);
                               }}
-                              className="crp-btn-primary px-4 py-2"
+                              className="crp-btn-primary px-4 py-2 text-sm"
                             >
                               Use in analysis
                             </button>
-                            <button onClick={() => setPreviewOpen(false)} className="crp-btn-secondary px-4 py-2">Close</button>
+                            <button onClick={() => setPreviewOpen(false)} className="crp-btn-secondary px-4 py-2 text-sm">Close</button>
                           </div>
                         </div>
                       </div>
@@ -948,7 +952,7 @@ export default function AnalysisWorkspacePage() {
                 </div>
 
                 {resumeUploadError && (
-                  <p className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200" role="alert">
+                  <p className="rounded-xl border border-[#e5cfc2] bg-[#f8efea] px-3.5 py-2.5 text-sm text-[#733724]" role="alert">
                     {resumeUploadError}
                   </p>
                 )}
@@ -968,14 +972,14 @@ export default function AnalysisWorkspacePage() {
                 />
 
                 <div>
-                  <label htmlFor="job-description" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-300">
+                  <label htmlFor="job-description" className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[#414b5c]">
                     Job description
                   </label>
                   <textarea
                     id="job-description"
                     value={jobDescription}
                     onChange={(e) => setJobDescription(e.target.value)}
-                    rows={9}
+                    rows={10}
                     placeholder="Paste the full job description here. More detail gives the analyzer better context, vocabulary coverage, and stronger recommendations."
                     className="crp-textarea resize-none"
                     disabled={analyzing}
@@ -983,36 +987,37 @@ export default function AnalysisWorkspacePage() {
                 </div>
               </div>
 
-              <aside className="rounded-[30px] border border-slate-200 bg-slate-950 p-5 text-white shadow-[0_30px_80px_-44px_rgba(15,23,42,0.62)] md:p-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200">Run analysis</p>
-                <h2 className="mt-3 text-2xl font-black tracking-tight">Generate the role-fit briefing.</h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              {/* Right Execution Briefing Column */}
+              <aside className="bg-[#eceffa]/65 p-5 md:p-7">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2c3275]">Run analysis</p>
+                <h2 className="font-editorial mt-2 text-2xl font-bold tracking-tight text-[#181d27]">Generate the role-fit briefing.</h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#414b5c]">
                   This briefing highlights the strongest signals, the biggest gaps, and the clearest path to improve alignment with the target role.
                 </p>
 
-                <div className="mt-6 space-y-3">
-                  <div className="rounded-[22px] border border-white/10 bg-white/5 p-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Description length</p>
-                    <p className="mt-2 text-lg font-semibold text-white">{jobDescription.length} characters</p>
+                <div className="mt-5 space-y-3">
+                  <div className="flex items-center justify-between rounded-2xl border border-[#cfd7f0] bg-white px-4 py-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#596377]">Description length</p>
+                    <p className="text-sm font-bold tabular-nums text-[#181d27]">{jobDescription.length} characters</p>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => void generateAiSampleJD()}
                     disabled={generatingSampleJD || analyzing}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="crp-btn-secondary min-h-[46px] w-full px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {generatingSampleJD ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          Generating sample job description...
-                        </>
-                      ) : (
-                        <>
-                          <BrainCircuit className="h-4 w-4" />
-                          Insert sample job description
-                        </>
-                      )}
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Generating sample job description...
+                      </>
+                    ) : (
+                      <>
+                        <BrainCircuit className="h-4 w-4 text-[#3e3bb8]" />
+                        Insert sample job description
+                      </>
+                    )}
                   </button>
 
                   <button
@@ -1034,19 +1039,19 @@ export default function AnalysisWorkspacePage() {
                   </button>
                 </div>
 
-                <div className="mt-6 rounded-[22px] border border-white/10 bg-white/5 p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Report includes</p>
-                  <div className="mt-3 space-y-3">
+                <div className="mt-6 rounded-2xl border border-[#cfd7f0] bg-white p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#596377]">Report includes</p>
+                  <div className="mt-3 space-y-2.5">
                     {[
                       "A concise role-fit summary",
                       "Prioritized gaps by importance",
                       "Learning resources and an actionable next-step plan",
                     ].map((item, index) => (
                       <div key={item} className="flex items-start gap-3">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white">
+                        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#eceffa] text-[11px] font-bold text-[#2c3275]">
                           0{index + 1}
                         </div>
-                        <p className="text-sm leading-relaxed text-slate-300">{item}</p>
+                        <p className="text-xs leading-relaxed text-[#414b5c] sm:text-sm">{item}</p>
                       </div>
                     ))}
                   </div>
@@ -1057,141 +1062,147 @@ export default function AnalysisWorkspacePage() {
         </ScrollReveal>
 
         {error && (
-          <div className="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">{error}</div>
+          <div className="rounded-2xl border border-[#e5cfc2] bg-[#f8efea] px-4 py-3 text-sm text-[#733724]">{error}</div>
         )}
 
+        {/* ── Diagnostic Results Dossier ──────────────────────────────────── */}
         {result && (
-          <section id="analysis-results" className="space-y-7" ref={(el) => { resultsRef.current = el; }}>
-            <ScrollReveal delayMs={130}>
-              <div className="grid gap-5 xl:grid-cols-[0.95fr_1.05fr] xl:items-start">
-                <div className="rounded-[30px] border border-slate-200 bg-slate-950 p-5 text-white shadow-[0_30px_80px_-44px_rgba(15,23,42,0.62)] md:p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200">Executive summary</p>
-                  <div className="mt-4 flex items-end gap-4">
-                    <div>
-                      <p className="text-5xl font-black tracking-tight text-white">
-                        {result.overallScore ?? result.matchScore ?? result.atsScore}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold uppercase tracking-[0.14em] text-slate-400">Overall signal</p>
+          <section id="analysis-results" className="space-y-8" ref={(el) => { resultsRef.current = el; }}>
+            <ScrollReveal delayMs={100}>
+              <div className="overflow-hidden rounded-3xl border border-[#dedad0] bg-white shadow-xs">
+                <div className="grid divide-y divide-[#dedad0] xl:grid-cols-12 xl:divide-x xl:divide-y-0">
+                  <div className="bg-[#e8f3ee]/65 p-6 xl:col-span-5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#1b543f]">Executive summary</p>
+                    <div className="mt-4 flex flex-wrap items-end gap-4">
+                      <div className="flex items-center gap-4">
+                        <ScoreRing
+                          value={result.overallScore ?? result.matchScore ?? result.atsScore}
+                          caption="Overall signal"
+                        />
+                        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#596377]">Overall signal</p>
+                      </div>
+                      <div className="rounded-full border border-[#c3ddd0] bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#1b543f]">
+                        Match score {result.matchScore}
+                      </div>
                     </div>
-                    <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-300">
-                      Match score {result.matchScore}
-                    </div>
+                    <p className="mt-4 text-sm leading-relaxed text-[#414b5c]">{result.analysisSummary || result.matchSummary}</p>
+
+                    {result.recommendations?.length > 0 && (
+                      <div className="mt-5 rounded-2xl border border-[#c3ddd0] bg-white p-4">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#1b543f]">Immediate moves</p>
+                        <ul className="mt-3 space-y-2">
+                          {result.recommendations.slice(0, 5).map((rec) => (
+                            <li key={rec} className="flex items-start gap-2 text-xs leading-relaxed text-[#181d27] sm:text-sm">
+                              <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-[#1b6349]" />
+                              <span>{rec}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-                  <p className="mt-5 text-sm leading-relaxed text-slate-300 md:text-base">{result.analysisSummary || result.matchSummary}</p>
 
-                  {result.recommendations?.length > 0 && (
-                    <div className="mt-6 rounded-[24px] border border-white/10 bg-white/5 p-4">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-200">Immediate moves</p>
-                      <ul className="mt-3 space-y-2.5">
-                        {result.recommendations.slice(0, 5).map((rec) => (
-                          <li key={rec} className="flex items-start gap-2 text-sm text-slate-200">
-                            <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-cyan-200" />
-                            <span>{rec}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-2">
-                  {[
-                    { label: "ATS score", value: result.atsScore },
-                    { label: "Keyword score", value: result.keywordScore },
-                    { label: "Section score", value: result.sectionScore },
-                    { label: "Experience score", value: result.experienceScore },
-                    { label: "Quality score", value: result.qualityScore },
-                    { label: "Job match", value: result.jobMatchScore ?? result.matchScore },
-                  ].map((metric, index) => (
-                    <article
-                      key={metric.label}
-                      className="score-metric-card rounded-[26px] border border-white/10 bg-white/5 p-5 shadow-[0_24px_60px_-46px_rgba(15,23,42,0.52)]"
-                      style={{ animationDelay: `${index * 80}ms` }}
-                    >
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">{metric.label}</p>
-                      <p className="mt-3 text-4xl font-black tracking-tight text-white">{metric.value}</p>
-                    </article>
-                  ))}
+                  <div className="grid grid-cols-2 divide-x divide-y divide-[#dedad0] sm:grid-cols-3 xl:col-span-7">
+                    {[
+                      { label: "ATS score", value: result.atsScore },
+                      { label: "Keyword score", value: result.keywordScore },
+                      { label: "Section score", value: result.sectionScore },
+                      { label: "Experience score", value: result.experienceScore },
+                      { label: "Quality score", value: result.qualityScore },
+                      { label: "Job match", value: result.jobMatchScore ?? result.matchScore },
+                    ].map((metric) => (
+                      <article key={metric.label} className="flex flex-col justify-between bg-white p-5 sm:p-6">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#596377]">{metric.label}</p>
+                        <p className="font-editorial mt-4 text-4xl font-bold tracking-tight text-[#181d27]">{metric.value}</p>
+                        <ScoreBar label={metric.label} value={metric.value} barOnly className="mt-3" />
+                      </article>
+                    ))}
+                  </div>
                 </div>
               </div>
             </ScrollReveal>
+
             {optimizedHtml && (
-              <ScrollReveal delayMs={340}>
-                <div ref={optimizedRef} className="mt-6 rounded-[24px] border border-indigo-300/30 bg-indigo-400/10 p-4">
-                  <div className="flex items-start justify-between gap-3">
+              <ScrollReveal delayMs={150}>
+                <div ref={optimizedRef} className="rounded-3xl border border-[#cfd7f0] bg-[#eceffa] p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-indigo-100">Optimized resume preview</p>
-                      <p className="mt-1 text-xs text-slate-300">AI-suggested improvements based on the analysis.</p>
+                      <p className="text-sm font-bold text-[#181d27]">Optimized resume preview</p>
+                      <p className="mt-0.5 text-xs text-[#414b5c]">AI-suggested improvements based on the analysis.</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={applyOptimizedToBuilder} className="crp-btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm">
+                      <button type="button" onClick={applyOptimizedToBuilder} className="crp-btn-primary px-4 py-2 text-sm">
                         Apply optimized changes
                       </button>
-                      <button type="button" onClick={() => setOptimizedHtml(null)} className="crp-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-sm">
+                      <button type="button" onClick={() => setOptimizedHtml(null)} className="crp-btn-secondary px-3 py-2 text-sm">
                         Dismiss
                       </button>
                     </div>
                   </div>
-                  <div className="mt-4 prose max-w-none text-sm text-slate-200" dangerouslySetInnerHTML={{ __html: optimizedHtml }} />
+                  <div className="prose mt-4 max-w-none rounded-2xl border border-[#cfd7f0] bg-white p-4 text-sm text-[#181d27]" dangerouslySetInnerHTML={{ __html: optimizedHtml }} />
                 </div>
               </ScrollReveal>
             )}
 
-            <ScrollReveal delayMs={185}>
-              <div className="grid gap-5 xl:grid-cols-[0.82fr_1.18fr] xl:items-start">
-                <div className="rounded-[28px] border border-white/10 bg-white/5 p-5 shadow-[0_24px_60px_-46px_rgba(15,23,42,0.52)] md:p-6">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Keyword coverage</p>
-                  <div className="mt-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300">Matched keywords</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {result.matchedKeywords?.length ? (
-                        result.matchedKeywords.slice(0, 12).map((keyword) => (
-                          <span key={keyword} className="rounded-full border border-emerald-300/35 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-200">
-                            {keyword}
-                          </span>
-                        ))
-                      ) : (
-                        <p className="text-sm text-slate-500">No matched keywords surfaced.</p>
-                      )}
-                    </div>
+            <ScrollReveal delayMs={160}>
+              <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
+                <div className="overflow-hidden rounded-3xl border border-[#dedad0] bg-white xl:col-span-5">
+                  <div className="border-b border-[#dedad0] bg-[#faf9f6] px-6 py-4">
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#596377]">Keyword coverage</p>
                   </div>
+                  <div className="divide-y divide-[#e2dfd7]">
+                    <div className="bg-[#e8f3ee]/45 p-5">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#1b543f]">Matched keywords</p>
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        {result.matchedKeywords?.length ? (
+                          result.matchedKeywords.slice(0, 12).map((keyword) => (
+                            <span key={keyword} className="rounded-full border border-[#c3ddd0] bg-white px-3 py-1 text-xs font-semibold text-[#1b543f]">
+                              {keyword}
+                            </span>
+                          ))
+                        ) : (
+                          <p className="text-sm text-[#596377]">No matched keywords surfaced.</p>
+                        )}
+                      </div>
+                    </div>
 
-                  <div className="mt-6">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-300">Missing keywords</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {result.missingKeywords?.length ? (
-                        result.missingKeywords.slice(0, 12).map((keyword) => (
-                          <span key={keyword} className="rounded-full border border-amber-300/35 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">
-                            {keyword}
-                          </span>
-                        ))
-                      ) : (
-                        <p className="text-sm text-slate-500">No missing keywords surfaced.</p>
-                      )}
+                    <div className="bg-[#f8efea]/55 p-5">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#733724]">Missing keywords</p>
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        {result.missingKeywords?.length ? (
+                          result.missingKeywords.slice(0, 12).map((keyword) => (
+                            <span key={keyword} className="rounded-full border border-[#e5cfc2] bg-white px-3 py-1 text-xs font-semibold text-[#733724]">
+                              {keyword}
+                            </span>
+                          ))
+                        ) : (
+                          <p className="text-sm text-[#596377]">No missing keywords surfaced.</p>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-[28px] border border-white/10 bg-white/5 p-5 shadow-[0_24px_60px_-46px_rgba(15,23,42,0.52)] md:p-6">
+                <div className="overflow-hidden rounded-3xl border border-[#dedad0] bg-white p-6 xl:col-span-7">
                   <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Issues and risk notes</p>
-                      <h3 className="mt-2 text-2xl font-black tracking-tight text-slate-900">What is lowering fit right now</h3>
+                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#596377]">Issues and risk notes</p>
+                      <h3 className="font-editorial mt-1.5 text-2xl font-bold tracking-tight text-[#181d27]">What is lowering fit right now</h3>
                     </div>
-                    <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-300">
+                    <div className="inline-flex self-start rounded-full border border-[#e5cfc2] bg-[#f8efea] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#733724]">
                       {result.issues?.length ?? 0} issues surfaced
                     </div>
                   </div>
 
-                  <div className="mt-4 space-y-3">
+                  <div className="mt-4 space-y-2.5">
                     {result.issues?.length ? (
                       result.issues.map((issue) => (
-                        <div key={issue} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-sm leading-relaxed text-slate-200">
+                        <div key={issue} className="rounded-2xl border border-[#e2dfd7] bg-[#faf9f6] p-4 text-sm leading-relaxed text-[#414b5c]">
                           {issue}
                         </div>
                       ))
                     ) : (
-                      <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-sm text-slate-300">
+                      <div className="rounded-2xl border border-[#e2dfd7] bg-[#faf9f6] p-4 text-sm text-[#414b5c]">
                         No explicit issues were returned for this resume and job description pair.
                       </div>
                     )}
@@ -1201,13 +1212,13 @@ export default function AnalysisWorkspacePage() {
             </ScrollReveal>
 
             <div className="space-y-4">
-              <ScrollReveal delayMs={225}>
+              <ScrollReveal delayMs={200}>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Gap breakdown</p>
-                    <h3 className="text-3xl font-black tracking-tight text-slate-900">The capability gaps worth closing next</h3>
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#596377]">Gap breakdown</p>
+                    <h3 className="font-editorial mt-1 text-3xl font-bold tracking-tight text-[#181d27]">The capability gaps worth closing next</h3>
                   </div>
-                  <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-300">
+                  <div className="inline-flex self-start rounded-full border border-[#cfd7f0] bg-[#eceffa] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#2c3275]">
                     {result.gaps?.length ?? 0} gaps detected
                   </div>
                 </div>
@@ -1219,39 +1230,37 @@ export default function AnalysisWorkspacePage() {
                   const status = gapStatus[gap.id] ?? "unknown";
                   const resourcesOpen = expandedResources[gap.id] ?? false;
                   return (
-                    // Append index to the key to guarantee uniqueness in case
-                    // the analysis returns duplicate gap IDs (defensive).
-                    <ScrollReveal key={`${gap.id}-${index}`} delayMs={250 + index * 45}>
-                      <article className="rounded-[30px] border border-white/10 bg-white/5 p-5 shadow-[0_24px_60px_-46px_rgba(15,23,42,0.52)] md:p-6">
+                    <ScrollReveal key={`${gap.id}-${index}`} delayMs={220 + index * 40}>
+                      <article className="rounded-3xl border border-[#dedad0] bg-white p-5 shadow-xs md:p-6">
                         <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                           <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-indigo-400/20 text-indigo-200">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#cfd7f0] bg-[#eceffa] text-[#2c3275]">
                                 <Icon className="h-4 w-4" />
                               </div>
-                              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">{gap.category}</p>
+                              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#596377]">{gap.category}</p>
                             </div>
-                            <h4 className="mt-3 text-xl font-black tracking-tight text-slate-900">{gap.item}</h4>
-                            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">{gap.context}</p>
+                            <h4 className="font-editorial mt-3 text-xl font-bold tracking-tight text-[#181d27] sm:text-2xl">{gap.item}</h4>
+                            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#414b5c]">{gap.context}</p>
                           </div>
-                          <span className={`rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] ${importanceColor[gap.importance] ?? importanceColor.low}`}>
+                          <span className={`self-start rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] ${importanceColor[gap.importance] ?? importanceColor.low}`}>
                             {gap.importance}
                           </span>
                         </div>
 
                         <div className="mt-5 flex flex-wrap items-center gap-2">
-                          <button type="button" onClick={() => setStatus(gap.id, "known")} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${status === "known" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>Known</button>
-                          <button type="button" onClick={() => setStatus(gap.id, "learning")} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${status === "learning" ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>Learning</button>
-                          <button type="button" onClick={() => setStatus(gap.id, "unknown")} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${status === "unknown" ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>Unknown</button>
+                          <button type="button" onClick={() => setStatus(gap.id, "known")} className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${status === "known" ? "border-[#c3ddd0] bg-[#e8f3ee] text-[#1b543f]" : "border-[#dedad0] bg-[#faf9f6] text-[#414b5c] hover:bg-[#f2f0ea]"}`}>Known</button>
+                          <button type="button" onClick={() => setStatus(gap.id, "learning")} className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${status === "learning" ? "border-[#cfd7f0] bg-[#eceffa] text-[#2c3275]" : "border-[#dedad0] bg-[#faf9f6] text-[#414b5c] hover:bg-[#f2f0ea]"}`}>Learning</button>
+                          <button type="button" onClick={() => setStatus(gap.id, "unknown")} className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${status === "unknown" ? "border-[#e6d7b3] bg-[#faf4e4] text-[#664e14]" : "border-[#dedad0] bg-[#faf9f6] text-[#414b5c] hover:bg-[#f2f0ea]"}`}>Unknown</button>
                         </div>
 
                         {gap.practicalPlan?.length ? (
-                          <div className="mt-5 rounded-[24px] border border-indigo-300/30 bg-indigo-400/10 p-4">
-                            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-100">Practical weekly plan</p>
-                            <ul className="mt-3 space-y-2">
+                          <div className="mt-5 rounded-2xl border border-[#cfd7f0] bg-[#eceffa]/70 p-4">
+                            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#2c3275]">Practical weekly plan</p>
+                            <ul className="mt-2.5 space-y-2">
                               {gap.practicalPlan.map((step) => (
-                                <li key={`${gap.id}-${step}`} className="flex items-start gap-2 text-sm text-slate-200">
-                                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-300" />
+                                <li key={`${gap.id}-${step}`} className="flex items-start gap-2.5 text-sm text-[#181d27]">
+                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3e3bb8]" />
                                   <span>{step}</span>
                                 </li>
                               ))}
@@ -1260,11 +1269,11 @@ export default function AnalysisWorkspacePage() {
                         ) : null}
 
                         {gap.learningResources?.length > 0 && (
-                          <div className="mt-5 border-t border-white/10 pt-5">
+                          <div className="mt-5 border-t border-[#e2dfd7] pt-4">
                             <button
                               type="button"
                               onClick={() => toggleResources(gap.id)}
-                              className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-200 hover:text-indigo-100"
+                              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#3e3bb8] hover:underline"
                             >
                               Learning resources ({gap.learningResources.length})
                               {resourcesOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -1280,13 +1289,13 @@ export default function AnalysisWorkspacePage() {
                                       href={platformUrl(resource)}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="group rounded-2xl border border-white/10 bg-slate-900/70 p-4 transition hover:border-indigo-300/40 hover:bg-indigo-400/10"
+                                      className="group rounded-2xl border border-[#dedad0] bg-[#faf9f6] p-4 transition hover:border-[#cfd7f0] hover:bg-[#eceffa]"
                                     >
                                       <div className="flex items-center gap-2">
-                                        <ResourceIcon className="h-4 w-4 text-indigo-200" />
-                                        <p className="text-sm font-semibold text-slate-100 group-hover:text-indigo-100">{resource.title}</p>
+                                        <ResourceIcon className="h-4 w-4 text-[#3e3bb8]" />
+                                        <p className="text-sm font-bold text-[#181d27]">{resource.title}</p>
                                       </div>
-                                      <p className="mt-1 text-xs text-slate-300">{resource.platform}</p>
+                                      <p className="mt-1 text-xs text-[#596377]">{resource.platform}</p>
                                     </a>
                                   );
                                 })}
@@ -1299,29 +1308,31 @@ export default function AnalysisWorkspacePage() {
                   );
                 })
               ) : (
-                <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
+                <div className="rounded-2xl border border-[#dedad0] bg-white p-5 text-sm text-[#414b5c]">
                   No explicit gaps were returned for this resume and job description pair.
                 </div>
               )}
             </div>
 
-            <ScrollReveal delayMs={310}>
-              <div className="rounded-[28px] border border-indigo-300/30 bg-indigo-400/10 p-6 shadow-[0_20px_50px_-42px_rgba(15,23,42,0.45)] md:p-7">
+            <ScrollReveal delayMs={260}>
+              <div className="rounded-3xl border border-[#cfd7f0] bg-[#eceffa] p-6 md:p-8">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-100">Next move</p>
-                    <h3 className="mt-2 text-2xl font-black tracking-tight text-white">Take the strongest recommendations into the builder.</h3>
-                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2c3275]">Next move</p>
+                    <h3 className="font-editorial mt-2 text-2xl font-bold tracking-tight text-[#181d27] sm:text-3xl">
+                      Take the strongest recommendations into the builder.
+                    </h3>
+                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#414b5c]">
                       Use Resume Builder to apply the missing keywords, stronger proof points, and tighter positioning that this role needs.
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={() => void optimizeResume()}
                       disabled={optimizing || analyzing}
-                      className="crp-btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 px-4 py-3 text-sm disabled:opacity-50"
+                      className="crp-btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 px-5 py-3 text-sm disabled:opacity-50"
                     >
                       {optimizing ? (
                         <span className="inline-flex items-center gap-2">

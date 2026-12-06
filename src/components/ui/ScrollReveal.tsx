@@ -19,20 +19,34 @@ export function ScrollReveal({
 }: ScrollRevealProps) {
   const Tag = as ?? "div";
   const ref = useRef<HTMLElement | null>(null);
-  const [visible, setVisible] = useState(false);
+  // Default visible for SSR & above-the-fold LCP; animate elements starting below viewport
+  const [state, setState] = useState<"ssr" | "hidden" | "visible">("ssr");
 
   useEffect(() => {
-    if (!ref.current) return;
-
     const node = ref.current;
+    if (!node) return;
+
+    if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") {
+      setState("visible");
+      return;
+    }
+
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.96) {
+      setState("visible");
+      return;
+    }
+
+    setState("hidden");
+
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry?.isIntersecting) return;
-        setVisible(true);
+        setState("visible");
         observer.unobserve(node);
       },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0.01, rootMargin: "0px 0px 40px 0px" },
     );
 
     observer.observe(node);
@@ -40,11 +54,13 @@ export function ScrollReveal({
   }, []);
 
   const mergedStyle = { "--reveal-delay": `${delayMs}ms`, ...style } as CSSProperties;
+  const stateClass =
+    state === "hidden" ? "reveal" : state === "visible" ? "reveal is-visible" : "";
 
   return (
     <Tag
       ref={ref}
-      className={`reveal ${visible ? "is-visible" : ""} ${className}`.trim()}
+      className={`${stateClass} ${className}`.trim()}
       style={mergedStyle}
     >
       {children}

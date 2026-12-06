@@ -3,6 +3,7 @@
 import HeadshotAvatar from "@/components/HeadshotAvatar";
 import { useResumeStore } from "@/store/resumeStore";
 import { useState, useEffect, useRef } from "react";
+import { AlertCircle } from "lucide-react";
 
 export default function PersonalInfoStep() {
   const { resumeData, setPersonalInfo, nextStep } = useResumeStore();
@@ -91,24 +92,24 @@ export default function PersonalInfoStep() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="mb-1 text-[22px] font-bold text-slate-100 md:text-[30px]">Personal Details</h2>
-        <p className="mb-0 break-words text-sm text-slate-300 md:text-base">Start with your basic contact information.</p>
+      <div className="border-b border-[#e2dfd7] pb-4">
+        <h2 className="font-editorial mb-1 text-[24px] font-bold text-[#181d27] md:text-[30px]">Personal Details</h2>
+        <p className="mb-0 break-words text-sm text-[#414b5c] md:text-base">Start with your basic contact information.</p>
       </div>
 
       {/* Avatar preview */}
-      <div className="mb-6 max-w-full overflow-x-hidden rounded-2xl border border-white/10 bg-white/3 p-4 md:p-6">
+      <div className="mb-6 max-w-full overflow-x-hidden rounded-2xl border border-[#cfd7f0] bg-[#eceffa]/65 p-4 md:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <HeadshotAvatar
               headshotUrl={form.headshotUrl}
               alt={`${form.fullName || "Candidate"} headshot`}
-              className="h-32 w-32 shrink-0 overflow-hidden rounded-3xl border-2 border-cyan-400/30 bg-slate-900"
+              className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-[#cfd7f0] bg-white sm:h-28 sm:w-28"
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-100 md:text-base">{form.fullName || "Your Name"}</p>
-              <p className="mt-0.5 truncate text-xs text-slate-400 md:text-sm">{form.jobTitle || "Job Title"}</p>
-              <p className="mt-2 break-words text-[11px] text-slate-400 md:text-xs">Recommended: square image, 512 x 512 px or larger.</p>
+              <p className="truncate text-sm font-bold text-[#181d27] md:text-base">{form.fullName || "Your Name"}</p>
+              <p className="mt-0.5 truncate text-xs text-[#414b5c] md:text-sm">{form.jobTitle || "Job Title"}</p>
+              <p className="mt-2 break-words text-[11px] text-[#596377] md:text-xs">Recommended: square image, 512 x 512 px or larger.</p>
             </div>
           </div>
 
@@ -116,7 +117,7 @@ export default function PersonalInfoStep() {
             <button
               type="button"
               onClick={() => headshotInputRef.current?.click()}
-              className="min-h-[44px] w-full rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-100 transition-colors hover:border-cyan-300/50 hover:bg-cyan-500/15 md:w-auto"
+              className="crp-btn-secondary min-h-[44px] w-full px-3.5 py-2 text-xs md:w-auto"
             >
               {form.headshotUrl ? "Replace headshot" : "Add headshot"}
             </button>
@@ -124,7 +125,7 @@ export default function PersonalInfoStep() {
               <button
                 type="button"
                 onClick={removeHeadshot}
-                className="min-h-[44px] w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-300 transition-colors hover:border-white/20 hover:text-slate-100 md:w-auto"
+                className="crp-btn-danger min-h-[44px] w-full rounded-xl px-3.5 py-2 text-xs font-semibold md:w-auto"
               >
                 Remove
               </button>
@@ -132,7 +133,7 @@ export default function PersonalInfoStep() {
           </div>
         </div>
 
-        {headshotError && <p className="mt-3 text-xs text-red-500">{headshotError}</p>}
+        {headshotError && <p className="mt-3 text-xs text-[#b42318]">{headshotError}</p>}
       </div>
 
       <input
@@ -151,8 +152,8 @@ export default function PersonalInfoStep() {
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div>
-          <label htmlFor="fullName" className="mb-1.5 block break-words text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Full Name <span className="text-red-400">*</span>
+          <label htmlFor="fullName" className="mb-1.5 block break-words text-xs font-bold uppercase tracking-wide text-[#414b5c]">
+            Full Name <span className="text-[#b42318]">*</span>
           </label>
           <input
             id="fullName"
@@ -160,13 +161,13 @@ export default function PersonalInfoStep() {
             onChange={(e) => setForm({ ...form, fullName: e.target.value })}
             placeholder="e.g. Jane Smith"
             aria-invalid={Boolean(errors.fullName)}
-            className={`crp-input ${errors.fullName ? "border-red-400" : "border-white/10"}`}
+            className="crp-input"
           />
-          {errors.fullName && <p className="text-red-500 text-xs mt-1" role="alert">{errors.fullName}</p>}
+          {errors.fullName && (<p className="crp-error-text" role="alert"><AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />{errors.fullName}</p>)}
         </div>
 
         <div>
-          <label htmlFor="jobTitle" className="mb-1.5 block break-words text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <label htmlFor="jobTitle" className="mb-1.5 block break-words text-xs font-bold uppercase tracking-wide text-[#414b5c]">
             Job Title
           </label>
           <input
@@ -174,13 +175,13 @@ export default function PersonalInfoStep() {
             value={form.jobTitle || ""}
             onChange={(e) => setForm({ ...form, jobTitle: e.target.value })}
             placeholder="e.g. Senior Software Engineer"
-            className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="crp-input"
           />
         </div>
 
         <div>
-          <label htmlFor="email" className="mb-1.5 block break-words text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Email <span className="text-red-500">*</span>
+          <label htmlFor="email" className="mb-1.5 block break-words text-xs font-bold uppercase tracking-wide text-[#414b5c]">
+            Email <span className="text-[#b42318]">*</span>
           </label>
           <input
             id="email"
@@ -189,14 +190,14 @@ export default function PersonalInfoStep() {
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             placeholder="jane@example.com"
             aria-invalid={Boolean(errors.email)}
-            className={`w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.email ? "border-red-400" : "border-slate-200"}`}
+            className="crp-input"
           />
-          {errors.email && <p className="text-red-500 text-xs mt-1" role="alert">{errors.email}</p>}
+          {errors.email && (<p className="crp-error-text" role="alert"><AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />{errors.email}</p>)}
         </div>
 
         <div>
-          <label htmlFor="phone" className="mb-1.5 block break-words text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Phone <span className="text-red-500">*</span>
+          <label htmlFor="phone" className="mb-1.5 block break-words text-xs font-bold uppercase tracking-wide text-[#414b5c]">
+            Phone <span className="text-[#b42318]">*</span>
           </label>
           <input
             id="phone"
@@ -205,14 +206,14 @@ export default function PersonalInfoStep() {
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             placeholder="+1 (555) 000-0000"
             aria-invalid={Boolean(errors.phone)}
-            className={`w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.phone ? "border-red-400" : "border-slate-200"}`}
+            className="crp-input"
           />
-          {errors.phone && <p className="text-red-500 text-xs mt-1" role="alert">{errors.phone}</p>}
+          {errors.phone && (<p className="crp-error-text" role="alert"><AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />{errors.phone}</p>)}
         </div>
 
         <div>
-          <label htmlFor="location" className="mb-1.5 block break-words text-xs font-semibold uppercase tracking-wide text-slate-600">
-            City / Location <span className="text-red-500">*</span>
+          <label htmlFor="location" className="mb-1.5 block break-words text-xs font-bold uppercase tracking-wide text-[#414b5c]">
+            City / Location <span className="text-[#b42318]">*</span>
           </label>
           <input
             id="location"
@@ -220,13 +221,13 @@ export default function PersonalInfoStep() {
             onChange={(e) => setForm({ ...form, location: e.target.value })}
             placeholder="e.g. New York, NY"
             aria-invalid={Boolean(errors.location)}
-            className={`w-full border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.location ? "border-red-400" : "border-slate-200"}`}
+            className="crp-input"
           />
-          {errors.location && <p className="text-red-500 text-xs mt-1" role="alert">{errors.location}</p>}
+          {errors.location && (<p className="crp-error-text" role="alert"><AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />{errors.location}</p>)}
         </div>
 
         <div>
-          <label htmlFor="linkedin" className="mb-1.5 block break-words text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <label htmlFor="linkedin" className="mb-1.5 block break-words text-xs font-bold uppercase tracking-wide text-[#414b5c]">
             LinkedIn
           </label>
           <input
@@ -234,12 +235,12 @@ export default function PersonalInfoStep() {
             value={form.linkedin || ""}
             onChange={(e) => setForm({ ...form, linkedin: e.target.value })}
             placeholder="linkedin.com/in/janesmith"
-            className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="crp-input"
           />
         </div>
 
         <div className="md:col-span-2">
-          <label htmlFor="website" className="mb-1.5 block break-words text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <label htmlFor="website" className="mb-1.5 block break-words text-xs font-bold uppercase tracking-wide text-[#414b5c]">
             Website / Portfolio
           </label>
           <input
@@ -247,16 +248,16 @@ export default function PersonalInfoStep() {
             value={form.website || ""}
             onChange={(e) => setForm({ ...form, website: e.target.value })}
             placeholder="e.g. janesmith.dev"
-            className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="crp-input"
           />
         </div>
       </div>
 
-      <div className="mt-8 flex justify-end">
+      <div className="crp-step-actions mt-8 flex justify-end border-t border-[#e2dfd7] pt-5">
         <button
           type="button"
           onClick={handleNext}
-          className="min-h-[44px] w-full rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-2.5 font-medium text-white transition-colors hover:from-blue-700 hover:to-indigo-700 md:w-auto"
+          className="crp-btn-primary min-h-[44px] w-full px-6 py-2.5 text-sm md:w-auto"
         >
           Next: Experience
         </button>

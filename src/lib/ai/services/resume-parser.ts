@@ -20,7 +20,7 @@ export interface ResumeParserInput {
 // ── Service ───────────────────────────────────────────────────────────────────
 
 /**
- * AI-powered resume parser using Qwen3-235B.
+ * AI-powered resume parser using Nemotron 3.5 Super VL.
  * Extracts structured data from raw resume text.
  * Returns null if parsing fails — caller should fall back to heuristic parser.
  */
