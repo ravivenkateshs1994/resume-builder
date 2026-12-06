@@ -366,12 +366,12 @@ export function JobFeedPanel({
             {summary?.totalJobs ?? jobs.length} matches
           </div>
           <a
-            href="https://www.adzuna.com/"
+            href="https://jooble.org/"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-[#dedad0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#414b5c] transition hover:border-[#181d27] hover:text-[#181d27]"
           >
-            Jobs by Adzuna
+            Powered by Jooble
           </a>
           <Link href="/create" className="crp-btn-secondary inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm">
             <Wand2 className="h-3.5 w-3.5" />
@@ -581,7 +581,7 @@ export function JobFeedPanel({
               Freshers see internships and entry-level roles first, while experienced users see full-time jobs ranked against their resume.
             </p>
             <p className="mt-1.5 text-xs text-[#596377]">
-              Live listings are pulled from Adzuna when keys are configured, then merged with your saved jobs and bundled fallback listings.
+              Live listings are pulled from Jooble when keys are configured, then merged with your saved jobs and bundled fallback listings.
             </p>
           </div>
         )}

@@ -1,4 +1,4 @@
-import { canUseMuse, fetchMuseJobListings } from "@/lib/job-providers/muse";
+import { canUseJooble, fetchJoobleJobListings } from "@/lib/job-providers/jooble";
 import type { JobListing } from "@/types/jobs";
 import type { CareerStage } from "@/types/careerStage";
 
@@ -10,6 +10,7 @@ function normalizeKey(job: JobListing): string {
   return `${job.title}|${job.company}|${job.location}`.toLowerCase().replace(/\s+/g, " ").trim();
 }
 
+/** Keeps the first occurrence of each job, so Jooble's order is preserved. */
 function dedupeJobListings(jobs: JobListing[]): JobListing[] {
   const seen = new Set<string>();
   const unique: JobListing[] = [];
@@ -22,6 +23,10 @@ function dedupeJobListings(jobs: JobListing[]): JobListing[] {
   return unique;
 }
 
+/**
+ * Live job search. Jooble is the only provider, and results are returned in Jooble's own order
+ * so the list matches a search on the Jooble website with the same keywords and location.
+ */
 export async function loadJobListings(options?: {
   query?: string;
   location?: string;
@@ -29,13 +34,14 @@ export async function loadJobListings(options?: {
   limit?: number;
 }): Promise<JobListing[]> {
   const limit = Math.max(1, Math.min(options?.limit ?? 20, 50));
-  if (!canUseMuse()) return [];
-  const jobs = await fetchMuseJobListings({
+  if (!canUseJooble()) return [];
+
+  const jobs = await fetchJoobleJobListings({
     query: clean(options?.query),
     location: clean(options?.location),
     careerStage: options?.careerStage,
-    limit: Math.max(limit * 2, 20),
+    limit,
   }).catch(() => []);
-  return dedupeJobListings(jobs).slice(0, Math.max(limit * 5, 100));
-}
 
+  return dedupeJobListings(jobs).slice(0, limit);
+}

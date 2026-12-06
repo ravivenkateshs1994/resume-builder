@@ -11,7 +11,7 @@ A full-stack resume builder that uses OpenRouter free models to generate profess
 - ATS tailoring with keyword optimization and match scoring
 - Gap analysis with prioritized recommendations and learning paths
 - Role-based job feed for fresher and experienced users
-- Live location-aware job listings via Adzuna, with Supabase and bundled fallback data
+- Live location-aware job listings via Jooble, with Supabase and bundled fallback data
 - 12 professional templates
 - PDF and DOCX export
 - Persistent local state
@@ -76,12 +76,15 @@ The app now routes ATS analysis, gap analysis, and resume intelligence through D
 To enable live job listings, add:
 
 ```env
-ADZUNA_APP_ID=your_adzuna_app_id
-ADZUNA_APP_KEY=your_adzuna_app_key
-ADZUNA_DEFAULT_COUNTRY=us
+JOOBLE_API_KEY=your_jooble_api_key
+# Optional
+JOOBLE_API_HOST=jooble.org
+JOOBLE_DAILY_REQUEST_LIMIT=90
 ```
 
-When configured, the job feed searches Adzuna by keyword and location, then merges those live listings with your database and bundled fallback jobs. Adzuna listings should be acknowledged in the UI where they are displayed.
+Each Jooble country domain needs its own key: a key from `jooble.org` only returns US listings. For another country, register on that domain (for example `in.jooble.org`) and set `JOOBLE_API_HOST` to match. The free plan allows 100 requests per day per key, so results are cached for 15 minutes and requests stop at the daily limit (or after a 429 until midnight UTC).
+
+When configured, the job feed searches Jooble by keyword and location, then merges those live listings with your database and bundled fallback jobs. Jooble listings should be acknowledged in the UI where they are displayed.
 
 ### Run the Development Server
 
@@ -146,5 +149,5 @@ Run the migrations in `supabase/migrations/` to keep your database aligned.
 
 - Freshers see internships, apprenticeships, and entry-level roles first.
 - Experienced users see full-time roles ranked by skill, experience, title, and location fit.
-- The job feed can use Adzuna live listings first, then database-backed listings, and finally the bundled seed listings as a fallback.
+- The job feed can use Jooble live listings first, then database-backed listings, and finally the bundled seed listings as a fallback.
 - Job location auto-fill tries browser geolocation first, reverse-geocodes the coordinates, and falls back to an approximate IP-based lookup if needed.
